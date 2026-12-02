@@ -161,4 +161,4 @@ git commit --no-edit
 
 If the conflict is in `docs/` or `_freeze/` (rendered output), don't edit it by hand. Finish the merge with either version, then re-render the chapter and commit the result.
 
-**If you are stuck**, `git status` always tells you where you are and usually suggests the next command. Nothing is lost until you push, so it is safe to stop and ask.
+**If you are stuck**, `git status` always tells you where you are and usually suggests the next command. Nothing reaches GitHub until you push, so it is safe to stop and ask.
