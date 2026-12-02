@@ -270,30 +270,101 @@ We are looking at eight differences at once. If there were no true differences, 
 
 ## Choosing K with `searchK()`
 
-STM includes tools for comparing values of K using several diagnostics.
+We picked K = 8 as a starting point. STM includes a tool, `searchK()`, that fits a model for each of several values of K and reports diagnostics for each, so you can compare them side by side.
 
 ```{r}
 #| label: searchk
-#| eval: false
 
-# Takes a few minutes; run it when you are ready to wait
-k_search <- searchK(out$documents, out$vocab, K = c(4, 6, 8, 10, 12),
-                    prevalence = ~ level, data = out$meta,
-                    init.type = "Spectral", verbose = FALSE)
+k_values <- c(4, 6, 8, 10, 12)
 
-plot(k_search)
+k_search <- searchK(
+  documents    = out$documents,
+  vocab        = out$vocab,
+  K            = k_values,
+  prevalence   = ~ level,
+  data         = out$meta,
+  init.type    = "Spectral",
+  heldout.seed = 664,
+  verbose      = FALSE
+)
+
+# searchK() stores each diagnostic as a list column; flatten them to numbers
+k_results <- k_search$results |>
+  mutate(across(everything(), \(x) as.numeric(unlist(x))))
+
+k_results |>
+  select(K, heldout, residual, semcoh, exclus, lbound) |>
+  mutate(across(-K, \(x) round(x, 2)))
 ```
 
-This block is set to display only (`eval: false`) because it takes a few minutes. `searchK()` fits a model for each K you list and measures:
+This is the slowest block in the book: it fits five complete models, one for each K. Expect it to take several minutes. When you render the book, Quarto saves the results (in `_freeze/`), so it only runs again when you edit this chapter.
 
-| Diagnostic | In plain terms | Look for |
-|---|---|---|
-| **Held-out likelihood** | How well the model predicts words in documents it did not see during fitting | A K where the curve stops climbing |
-| **Residuals** | How much the model's predictions miss by | Lower is better |
-| **Semantic coherence** | Whether a topic's top words tend to appear together in the same documents | Higher is better, but it usually falls as K grows |
-| **Exclusivity** | Whether a topic's words are unique to it | Higher is better |
+- `K = k_values` lists the values to try. We store them in `k_values` so the charts below can use the same list.
+- `prevalence`, `data`, and `init.type` match the model we fit above, so the comparison is fair.
+- `heldout.seed = 664` fixes which words are held back for the held-out test (explained below), so you get the same numbers each run.
+- `k_search$results` is the table of diagnostics, one row per K. In recent versions of `stm` its columns are stored as lists, which ggplot cannot draw, so `mutate(across(everything(), ...))` converts every column into ordinary numbers. `\(x)` is R's short way to write a small function: "take a column, call it `x`, and do this to it."
+- The last lines show the table rounded to two decimals, keeping the columns we discuss below.
 
-`plot(k_search)` shows them side by side. As with LDA, the diagnostics narrow the range and you choose within it by reading the topics.
+Here is what each diagnostic measures:
+
+| Diagnostic | Column | In plain terms | Look for |
+|---|---|---|---|
+| **Held-out likelihood** | `heldout` | `searchK()` hides some words from some documents, fits the model, then asks how well it predicts the hidden words | Higher is better. Look for where the curve stops climbing |
+| **Residuals** | `residual` | How much the model's predictions miss by | Lower is better |
+| **Semantic coherence** | `semcoh` | Whether a topic's top words tend to appear together in the same documents | Higher is better, but it usually falls as K grows |
+| **Exclusivity** | `exclus` | Whether a topic's top words are unique to it rather than shared with other topics | Higher is better |
+| **Lower bound** | `lbound` | How well the model fits the documents it was trained on | Higher is better, but it almost always rises with K, so it says little on its own |
+
+The numbers are hard to compare in a table, so we plot them. STM has a built-in plot, `plot(k_search)`, but we draw our own with ggplot so it matches the rest of the book.
+
+```{r}
+#| label: fig-searchk
+#| fig-cap: "Diagnostics for each number of topics. Each panel has its own vertical scale."
+#| fig-height: 6
+
+k_results |>
+  select(K, heldout, residual, semcoh, lbound) |>
+  pivot_longer(-K, names_to = "diagnostic", values_to = "value") |>
+  mutate(diagnostic = factor(
+    diagnostic,
+    levels = c("heldout", "residual", "semcoh", "lbound"),
+    labels = c("Held-out likelihood (higher is better)",
+               "Residuals (lower is better)",
+               "Semantic coherence (higher is better)",
+               "Lower bound (higher is better)")
+  )) |>
+  ggplot(aes(K, value)) +
+  geom_line(color = vcu_teal) +
+  geom_point(color = vcu_teal, size = 2.5) +
+  facet_wrap(~ diagnostic, scales = "free_y", ncol = 2) +
+  scale_x_continuous(breaks = k_values) +
+  labs(x = "Number of topics (K)", y = NULL)
+```
+
+- `pivot_longer()` reshapes the table from one column per diagnostic into two columns: the diagnostic's name and its value. ggplot needs that "long" shape to draw one panel per diagnostic.
+- `factor(..., levels, labels)` puts the panels in a sensible order and replaces the short column names with readable titles.
+- `facet_wrap(~ diagnostic, scales = "free_y", ncol = 2)` draws one panel per diagnostic, two per row. `scales = "free_y"` gives each panel its own vertical scale, because the diagnostics are measured in completely different units. Compare the **shape** of each line, not the heights across panels.
+- `scale_x_continuous(breaks = k_values)` puts tick marks at exactly the values of K we tried.
+
+The two diagnostics that usually matter most pull in opposite directions. As K grows, topics get narrower, so their words become more **exclusive**, but they also co-occur less, so **coherence** falls. Plotting one against the other shows the trade-off directly:
+
+```{r}
+#| label: fig-semcoh-exclus
+#| fig-cap: "Semantic coherence against exclusivity. Each point is one value of K. Points toward the upper right are better on both."
+#| fig-height: 5
+
+ggplot(k_results, aes(semcoh, exclus, label = K)) +
+  geom_point(color = vcu_teal, size = 3) +
+  geom_text(vjust = -1, size = 4) +
+  scale_y_continuous(expand = expansion(mult = 0.15)) +
+  labs(x = "Semantic coherence (higher is better)",
+       y = "Exclusivity (higher is better)")
+```
+
+- `label = K` tells ggplot which column to write next to each point, and `geom_text(vjust = -1)` writes it just above the point.
+- `expansion(mult = 0.15)` adds a little room at the top and bottom so the labels are not cut off.
+
+**How to use the charts.** No single K "wins" on every diagnostic, so do not look for one. Instead, look for a range of K that does reasonably well: held-out likelihood has stopped climbing, residuals have stopped dropping, and the coherence-exclusivity trade-off has not tipped too far in either direction. Then fit models at a couple of values in that range and choose by reading the topics, as we did with LDA. The diagnostics narrow the choice; reading the topics makes it.
 
 ## Cautions
 
