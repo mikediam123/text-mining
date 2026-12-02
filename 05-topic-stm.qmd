@@ -275,7 +275,7 @@ We picked K = 8 as a starting point. STM includes a tool, `searchK()`, that fits
 ```{r}
 #| label: searchk
 
-k_values <- c(4, 6, 8, 10, 12)
+k_values <- c(4, 8, 12, 16, 20)
 
 k_search <- searchK(
   documents    = out$documents,
@@ -299,7 +299,7 @@ k_results |>
 
 This is the slowest block in the book: it fits five complete models, one for each K. Expect it to take several minutes. When you render the book, Quarto saves the results (in `_freeze/`), so it only runs again when you edit this chapter.
 
-- `K = k_values` lists the values to try. We store them in `k_values` so the charts below can use the same list.
+- `K = k_values` lists the values to try. We store them in `k_values` so the charts below can use the same list. We space them widely, from 4 to 20, so the trade-offs are easy to see; once you know the promising range, you can run a second search with values closer together.
 - `prevalence`, `data`, and `init.type` match the model we fit above, so the comparison is fair.
 - `heldout.seed = 664` fixes which words are held back for the held-out test (explained below), so you get the same numbers each run.
 - `k_search$results` is the table of diagnostics, one row per K. In recent versions of `stm` its columns are stored as lists, which ggplot cannot draw, so `mutate(across(everything(), ...))` converts every column into ordinary numbers. `\(x)` is R's short way to write a small function: "take a column, call it `x`, and do this to it."
@@ -365,6 +365,18 @@ ggplot(k_results, aes(semcoh, exclus, label = K)) +
 - `expansion(mult = 0.15)` adds a little room at the top and bottom so the labels are not cut off.
 
 **How to use the charts.** No single K "wins" on every diagnostic, so do not look for one. Instead, look for a range of K that does reasonably well: held-out likelihood has stopped climbing, residuals have stopped dropping, and the coherence-exclusivity trade-off has not tipped too far in either direction. Then fit models at a couple of values in that range and choose by reading the topics, as we did with LDA. The diagnostics narrow the choice; reading the topics makes it.
+
+### Reading the charts from our run
+
+**Held-out likelihood and residuals keep improving, but by less each time.** Held-out likelihood climbs from about -5.70 at K = 4 to -5.52 at K = 20, and residuals fall from about 0.97 to 0.73. Neither curve has a clear peak. Both flatten after K = 16: going from 16 to 20 topics buys less than half the improvement of going from 12 to 16. More topics always fit a little better, so what matters is where the gains start to shrink.
+
+**The lower bound rises steadily**, from about -163,000 to -158,000. As expected, it tells us little on its own; it would keep rising with K well past 20.
+
+**Semantic coherence falls as K grows, but not evenly.** It drops sharply from K = 4 (about -82) to K = 8 (about -92), barely moves from 8 to 12 (about -93.5), then falls again to about -97 at 16 and -102 at 20.
+
+**The scatter plot shows the trade-off.** K = 4 sits alone at the lower right: the most coherent topics, but by far the least exclusive (about 8.9). Its four topics are so broad that they share many of their words. Moving to K = 8 buys a large jump in exclusivity (to about 9.5) at a real cost in coherence. From 8 to 12, exclusivity keeps rising (to about 9.7) while coherence is almost unchanged, so K = 12 is nearly a free improvement over 8. Beyond 12, each step left costs more coherence and buys less exclusivity: the points bunch together near the top, with 16 and 20 only slightly more exclusive than 12.
+
+**What this suggests.** The diagnostics point to a range of about **8 to 12 topics**. Fewer than 8 gives broad, overlapping topics; more than 12 gives up coherence for small gains. Our choice of K = 8 is at the low end of that range. A natural next step would be to fit K = 12, read its topics next to the K = 8 topics, and keep whichever tells a clearer story. (Notice that held-out likelihood alone would have pushed us toward 20. That is why we look at several diagnostics together, and why reading the topics gets the final say.)
 
 ## Cautions
 
