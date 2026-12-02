@@ -288,7 +288,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="#reading-the-chart-from-our-run" id="toc-reading-the-chart-from-our-run" class="nav-link" data-scroll-target="#reading-the-chart-from-our-run"><span class="header-section-number">5.7.1</span> Reading the chart from our run</a></li>
   </ul>
 </li>
-  <li><a href="#choosing-k-with-searchk" id="toc-choosing-k-with-searchk" class="nav-link" data-scroll-target="#choosing-k-with-searchk"><span class="header-section-number">5.8</span> Choosing K with <code>searchK()</code></a></li>
+  <li>
+<a href="#choosing-k-with-searchk" id="toc-choosing-k-with-searchk" class="nav-link" data-scroll-target="#choosing-k-with-searchk"><span class="header-section-number">5.8</span> Choosing K with <code>searchK()</code></a>
+  <ul class="collapse">
+<li><a href="#reading-the-charts-from-our-run" id="toc-reading-the-charts-from-our-run" class="nav-link" data-scroll-target="#reading-the-charts-from-our-run"><span class="header-section-number">5.8.1</span> Reading the charts from our run</a></li>
+  </ul>
+</li>
   <li><a href="#cautions" id="toc-cautions" class="nav-link" data-scroll-target="#cautions"><span class="header-section-number">5.9</span> Cautions</a></li>
   <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">5.10</span> Summary</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/mikediam123/text-mining/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
@@ -836,7 +841,7 @@ Figure&nbsp;5.2: Difference in topic proportion, Graduate minus Undergraduate. I
 <p>This is the slowest block in the book: it fits five complete models, one for each K. Expect it to take several minutes. When you render the book, Quarto saves the results (in <code>_freeze/</code>), so it only runs again when you edit this chapter.</p>
 <ul>
 <li>
-<code>K = k_values</code> lists the values to try. We store them in <code>k_values</code> so the charts below can use the same list.</li>
+<code>K = k_values</code> lists the values to try. We store them in <code>k_values</code> so the charts below can use the same list. We space them widely, from 4 to 20, so the trade-offs are easy to see; once you know the promising range, you can run a second search with values closer together.</li>
 <li>
 <code>prevalence</code>, <code>data</code>, and <code>init.type</code> match the model we fit above, so the comparison is fair.</li>
 <li>
@@ -959,7 +964,14 @@ Figure&nbsp;5.4: Semantic coherence against exclusivity. Each point is one value
 <code>expansion(mult = 0.15)</code> adds a little room at the top and bottom so the labels are not cut off.</li>
 </ul>
 <p><strong>How to use the charts.</strong> No single K “wins” on every diagnostic, so do not look for one. Instead, look for a range of K that does reasonably well: held-out likelihood has stopped climbing, residuals have stopped dropping, and the coherence-exclusivity trade-off has not tipped too far in either direction. Then fit models at a couple of values in that range and choose by reading the topics, as we did with LDA. The diagnostics narrow the choice; reading the topics makes it.</p>
-</section><section id="cautions" class="level2" data-number="5.9"><h2 data-number="5.9" class="anchored" data-anchor-id="cautions">
+<section id="reading-the-charts-from-our-run" class="level3" data-number="5.8.1"><h3 data-number="5.8.1" class="anchored" data-anchor-id="reading-the-charts-from-our-run">
+<span class="header-section-number">5.8.1</span> Reading the charts from our run</h3>
+<p><strong>Held-out likelihood and residuals keep improving, but by less each time.</strong> Held-out likelihood climbs from about -5.70 at K = 4 to -5.52 at K = 20, and residuals fall from about 0.97 to 0.73. Neither curve has a clear peak. Both flatten after K = 16: going from 16 to 20 topics buys less than half the improvement of going from 12 to 16. More topics always fit a little better, so what matters is where the gains start to shrink.</p>
+<p><strong>The lower bound rises steadily</strong>, from about -163,000 to -158,000. As expected, it tells us little on its own; it would keep rising with K well past 20.</p>
+<p><strong>Semantic coherence falls as K grows, but not evenly.</strong> It drops sharply from K = 4 (about -82) to K = 8 (about -92), barely moves from 8 to 12 (about -93.5), then falls again to about -97 at 16 and -102 at 20.</p>
+<p><strong>The scatter plot shows the trade-off.</strong> K = 4 sits alone at the lower right: the most coherent topics, but by far the least exclusive (about 8.9). Its four topics are so broad that they share many of their words. Moving to K = 8 buys a large jump in exclusivity (to about 9.5) at a real cost in coherence. From 8 to 12, exclusivity keeps rising (to about 9.7) while coherence is almost unchanged, so K = 12 is nearly a free improvement over 8. Beyond 12, each step left costs more coherence and buys less exclusivity: the points bunch together near the top, with 16 and 20 only slightly more exclusive than 12.</p>
+<p><strong>What this suggests.</strong> The diagnostics point to a range of about <strong>8 to 12 topics</strong>. Fewer than 8 gives broad, overlapping topics; more than 12 gives up coherence for small gains. Our choice of K = 8 is at the low end of that range. A natural next step would be to fit K = 12, read its topics next to the K = 8 topics, and keep whichever tells a clearer story. (Notice that held-out likelihood alone would have pushed us toward 20. That is why we look at several diagnostics together, and why reading the topics gets the final say.)</p>
+</section></section><section id="cautions" class="level2" data-number="5.9"><h2 data-number="5.9" class="anchored" data-anchor-id="cautions">
 <span class="header-section-number">5.9</span> Cautions</h2>
 <ul>
 <li>
@@ -1743,7 +1755,7 @@ Figure&nbsp;5.4: Semantic coherence against exclusivity. Each point is one value
 <span id="cb22-319"><a href="#cb22-319" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb22-320"><a href="#cb22-320" aria-hidden="true" tabindex="-1"></a>This is the slowest block in the book: it fits five complete models, one for each K. Expect it to take several minutes. When you render the book, Quarto saves the results (in <span class="in">`_freeze/`</span>), so it only runs again when you edit this chapter.</span>
 <span id="cb22-321"><a href="#cb22-321" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-322"><a href="#cb22-322" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`K = k_values`</span> lists the values to try. We store them in <span class="in">`k_values`</span> so the charts below can use the same list.</span>
+<span id="cb22-322"><a href="#cb22-322" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`K = k_values`</span> lists the values to try. We store them in <span class="in">`k_values`</span> so the charts below can use the same list. We space them widely, from 4 to 20, so the trade-offs are easy to see; once you know the promising range, you can run a second search with values closer together.</span>
 <span id="cb22-323"><a href="#cb22-323" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`prevalence`</span>, <span class="in">`data`</span>, and <span class="in">`init.type`</span> match the model we fit above, so the comparison is fair.</span>
 <span id="cb22-324"><a href="#cb22-324" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`heldout.seed = 664`</span> fixes which words are held back for the held-out test (explained below), so you get the same numbers each run.</span>
 <span id="cb22-325"><a href="#cb22-325" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`k_search$results`</span> is the table of diagnostics, one row per K. In recent versions of <span class="in">`stm`</span> its columns are stored as lists, which ggplot cannot draw, so <span class="in">`mutate(across(everything(), ...))`</span> converts every column into ordinary numbers. <span class="in">`\(x)`</span> is R's short way to write a small function: "take a column, call it <span class="in">`x`</span>, and do this to it."</span>
@@ -1810,18 +1822,30 @@ Figure&nbsp;5.4: Semantic coherence against exclusivity. Each point is one value
 <span id="cb22-390"><a href="#cb22-390" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb22-391"><a href="#cb22-391" aria-hidden="true" tabindex="-1"></a>**How to use the charts.** No single K "wins" on every diagnostic, so do not look for one. Instead, look for a range of K that does reasonably well: held-out likelihood has stopped climbing, residuals have stopped dropping, and the coherence-exclusivity trade-off has not tipped too far in either direction. Then fit models at a couple of values in that range and choose by reading the topics, as we did with LDA. The diagnostics narrow the choice; reading the topics makes it.</span>
 <span id="cb22-392"><a href="#cb22-392" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-393"><a href="#cb22-393" aria-hidden="true" tabindex="-1"></a><span class="fu">## Cautions</span></span>
+<span id="cb22-393"><a href="#cb22-393" aria-hidden="true" tabindex="-1"></a><span class="fu">### Reading the charts from our run</span></span>
 <span id="cb22-394"><a href="#cb22-394" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-395"><a href="#cb22-395" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The covariate adjusts topic prevalence; it does not explain it.** A difference by level could reflect program differences, the interviewer, or who was available at which event.</span>
-<span id="cb22-396"><a href="#cb22-396" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Small groups give wide intervals.** If a result matters, check it by reading the underlying documents.</span>
-<span id="cb22-397"><a href="#cb22-397" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**STM is still a bag-of-words model.** It treats each document as a bag of words and does not read word order, negation, or sarcasm.</span>
+<span id="cb22-395"><a href="#cb22-395" aria-hidden="true" tabindex="-1"></a>**Held-out likelihood and residuals keep improving, but by less each time.** Held-out likelihood climbs from about -5.70 at K = 4 to -5.52 at K = 20, and residuals fall from about 0.97 to 0.73. Neither curve has a clear peak. Both flatten after K = 16: going from 16 to 20 topics buys less than half the improvement of going from 12 to 16. More topics always fit a little better, so what matters is where the gains start to shrink.</span>
+<span id="cb22-396"><a href="#cb22-396" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-397"><a href="#cb22-397" aria-hidden="true" tabindex="-1"></a>**The lower bound rises steadily**, from about -163,000 to -158,000. As expected, it tells us little on its own; it would keep rising with K well past 20.</span>
 <span id="cb22-398"><a href="#cb22-398" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-399"><a href="#cb22-399" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
+<span id="cb22-399"><a href="#cb22-399" aria-hidden="true" tabindex="-1"></a>**Semantic coherence falls as K grows, but not evenly.** It drops sharply from K = 4 (about -82) to K = 8 (about -92), barely moves from 8 to 12 (about -93.5), then falls again to about -97 at 16 and -102 at 20.</span>
 <span id="cb22-400"><a href="#cb22-400" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-401"><a href="#cb22-401" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>STM is LDA that knows about your covariates: you tell it the characteristics of each document, and it lets topic prevalence vary with them.</span>
-<span id="cb22-402"><a href="#cb22-402" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Name topics from **FREX** words, then verify with <span class="in">`findThoughts()`</span>.</span>
-<span id="cb22-403"><a href="#cb22-403" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`estimateEffect()`</span> gives properly uncertain comparisons of topic prevalence between groups. Read the intervals, not just the dots.</span>
-<span id="cb22-404"><a href="#cb22-404" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Use <span class="in">`out$meta`</span>, not your original data frame, after preprocessing.</span>
+<span id="cb22-401"><a href="#cb22-401" aria-hidden="true" tabindex="-1"></a>**The scatter plot shows the trade-off.** K = 4 sits alone at the lower right: the most coherent topics, but by far the least exclusive (about 8.9). Its four topics are so broad that they share many of their words. Moving to K = 8 buys a large jump in exclusivity (to about 9.5) at a real cost in coherence. From 8 to 12, exclusivity keeps rising (to about 9.7) while coherence is almost unchanged, so K = 12 is nearly a free improvement over 8. Beyond 12, each step left costs more coherence and buys less exclusivity: the points bunch together near the top, with 16 and 20 only slightly more exclusive than 12.</span>
+<span id="cb22-402"><a href="#cb22-402" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-403"><a href="#cb22-403" aria-hidden="true" tabindex="-1"></a>**What this suggests.** The diagnostics point to a range of about **8 to 12 topics**. Fewer than 8 gives broad, overlapping topics; more than 12 gives up coherence for small gains. Our choice of K = 8 is at the low end of that range. A natural next step would be to fit K = 12, read its topics next to the K = 8 topics, and keep whichever tells a clearer story. (Notice that held-out likelihood alone would have pushed us toward 20. That is why we look at several diagnostics together, and why reading the topics gets the final say.)</span>
+<span id="cb22-404"><a href="#cb22-404" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-405"><a href="#cb22-405" aria-hidden="true" tabindex="-1"></a><span class="fu">## Cautions</span></span>
+<span id="cb22-406"><a href="#cb22-406" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-407"><a href="#cb22-407" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The covariate adjusts topic prevalence; it does not explain it.** A difference by level could reflect program differences, the interviewer, or who was available at which event.</span>
+<span id="cb22-408"><a href="#cb22-408" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Small groups give wide intervals.** If a result matters, check it by reading the underlying documents.</span>
+<span id="cb22-409"><a href="#cb22-409" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**STM is still a bag-of-words model.** It treats each document as a bag of words and does not read word order, negation, or sarcasm.</span>
+<span id="cb22-410"><a href="#cb22-410" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-411"><a href="#cb22-411" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
+<span id="cb22-412"><a href="#cb22-412" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-413"><a href="#cb22-413" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>STM is LDA that knows about your covariates: you tell it the characteristics of each document, and it lets topic prevalence vary with them.</span>
+<span id="cb22-414"><a href="#cb22-414" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Name topics from **FREX** words, then verify with <span class="in">`findThoughts()`</span>.</span>
+<span id="cb22-415"><a href="#cb22-415" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`estimateEffect()`</span> gives properly uncertain comparisons of topic prevalence between groups. Read the intervals, not just the dots.</span>
+<span id="cb22-416"><a href="#cb22-416" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Use <span class="in">`out$meta`</span>, not your original data frame, after preprocessing.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
