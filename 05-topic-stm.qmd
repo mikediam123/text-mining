@@ -275,7 +275,7 @@ We picked K = 8 as a starting point. STM includes a tool, `searchK()`, that fits
 ```{r}
 #| label: searchk
 
-k_values <- c(4, 6, 8, 10, 12)
+k_values <- c(4, 8, 12, 16, 20)
 
 k_search <- searchK(
   documents    = out$documents,

@@ -317,7 +317,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html">source</a></span><span class="op">(</span><span class="st">"R/helpers.R"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://www.structuraltopicmodel.com/">stm</a></span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>stm v1.3.10 successfully loaded. See ?stm for help. 
+<pre><code>stm v1.3.8 successfully loaded. See ?stm for help. 
  Papers, resources, and other materials at structuraltopicmodel.com</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">vcu</span> <span class="op">&lt;-</span> <span class="fu">load_vcu</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -802,51 +802,163 @@ Figure&nbsp;5.2: Difference in topic proportion, Graduate minus Undergraduate. I
 </section></section><section id="choosing-k-with-searchk" class="level2" data-number="5.8"><h2 data-number="5.8" class="anchored" data-anchor-id="choosing-k-with-searchk">
 <span class="header-section-number">5.8</span> Choosing K with <code>searchK()</code>
 </h2>
-<p>STM includes tools for comparing values of K using several diagnostics.</p>
+<p>We picked K = 8 as a starting point. STM includes a tool, <code><a href="https://rdrr.io/pkg/stm/man/searchK.html">searchK()</a></code>, that fits a model for each of several values of K and reports diagnostics for each, so you can compare them side by side.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Takes a few minutes; run it when you are ready to wait</span></span>
-<span><span class="va">k_search</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/stm/man/searchK.html">searchK</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">documents</span>, <span class="va">out</span><span class="op">$</span><span class="va">vocab</span>, K <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">12</span><span class="op">)</span>,</span>
-<span>                    prevalence <span class="op">=</span> <span class="op">~</span> <span class="va">level</span>, data <span class="op">=</span> <span class="va">out</span><span class="op">$</span><span class="va">meta</span>,</span>
-<span>                    init.type <span class="op">=</span> <span class="st">"Spectral"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">k_values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">12</span>, <span class="fl">16</span>, <span class="fl">20</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">k_search</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="va">k_search</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/stm/man/searchK.html">searchK</a></span><span class="op">(</span></span>
+<span>  documents    <span class="op">=</span> <span class="va">out</span><span class="op">$</span><span class="va">documents</span>,</span>
+<span>  vocab        <span class="op">=</span> <span class="va">out</span><span class="op">$</span><span class="va">vocab</span>,</span>
+<span>  K            <span class="op">=</span> <span class="va">k_values</span>,</span>
+<span>  prevalence   <span class="op">=</span> <span class="op">~</span> <span class="va">level</span>,</span>
+<span>  data         <span class="op">=</span> <span class="va">out</span><span class="op">$</span><span class="va">meta</span>,</span>
+<span>  init.type    <span class="op">=</span> <span class="st">"Spectral"</span>,</span>
+<span>  heldout.seed <span class="op">=</span> <span class="fl">664</span>,</span>
+<span>  verbose      <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># searchK() stores each diagnostic as a list column; flatten them to numbers</span></span>
+<span><span class="va">k_results</span> <span class="op">&lt;-</span> <span class="va">k_search</span><span class="op">$</span><span class="va">results</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu">everything</span><span class="op">(</span><span class="op">)</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">k_results</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">K</span>, <span class="va">heldout</span>, <span class="va">residual</span>, <span class="va">semcoh</span>, <span class="va">exclus</span>, <span class="va">lbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="op">-</span><span class="va">K</span>, \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   K heldout residual  semcoh exclus    lbound
+1  4   -5.70     0.97  -82.34   8.87 -163263.9
+2  8   -5.65     0.88  -92.21   9.54 -161421.1
+3 12   -5.58     0.81  -93.56   9.66 -159982.9
+4 16   -5.54     0.76  -97.03   9.76 -158807.6
+5 20   -5.52     0.73 -101.69   9.80 -157982.3</code></pre>
 </div>
-<p>This block is set to display only (<code>eval: false</code>) because it takes a few minutes. <code><a href="https://rdrr.io/pkg/stm/man/searchK.html">searchK()</a></code> fits a model for each K you list and measures:</p>
+</div>
+<p>This is the slowest block in the book: it fits five complete models, one for each K. Expect it to take several minutes. When you render the book, Quarto saves the results (in <code>_freeze/</code>), so it only runs again when you edit this chapter.</p>
+<ul>
+<li>
+<code>K = k_values</code> lists the values to try. We store them in <code>k_values</code> so the charts below can use the same list.</li>
+<li>
+<code>prevalence</code>, <code>data</code>, and <code>init.type</code> match the model we fit above, so the comparison is fair.</li>
+<li>
+<code>heldout.seed = 664</code> fixes which words are held back for the held-out test (explained below), so you get the same numbers each run.</li>
+<li>
+<code>k_search$results</code> is the table of diagnostics, one row per K. In recent versions of <code>stm</code> its columns are stored as lists, which ggplot cannot draw, so <code>mutate(across(everything(), ...))</code> converts every column into ordinary numbers. <code>\(x)</code> is R’s short way to write a small function: “take a column, call it <code>x</code>, and do this to it.”</li>
+<li>The last lines show the table rounded to two decimals, keeping the columns we discuss below.</li>
+</ul>
+<p>Here is what each diagnostic measures:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
 </colgroup>
 <thead><tr class="header">
 <th>Diagnostic</th>
+<th>Column</th>
 <th>In plain terms</th>
 <th>Look for</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td><strong>Held-out likelihood</strong></td>
-<td>How well the model predicts words in documents it did not see during fitting</td>
-<td>A K where the curve stops climbing</td>
+<td><code>heldout</code></td>
+<td>
+<code><a href="https://rdrr.io/pkg/stm/man/searchK.html">searchK()</a></code> hides some words from some documents, fits the model, then asks how well it predicts the hidden words</td>
+<td>Higher is better. Look for where the curve stops climbing</td>
 </tr>
 <tr class="even">
 <td><strong>Residuals</strong></td>
+<td><code>residual</code></td>
 <td>How much the model’s predictions miss by</td>
 <td>Lower is better</td>
 </tr>
 <tr class="odd">
 <td><strong>Semantic coherence</strong></td>
+<td><code>semcoh</code></td>
 <td>Whether a topic’s top words tend to appear together in the same documents</td>
 <td>Higher is better, but it usually falls as K grows</td>
 </tr>
 <tr class="even">
 <td><strong>Exclusivity</strong></td>
-<td>Whether a topic’s words are unique to it</td>
+<td><code>exclus</code></td>
+<td>Whether a topic’s top words are unique to it rather than shared with other topics</td>
 <td>Higher is better</td>
+</tr>
+<tr class="odd">
+<td><strong>Lower bound</strong></td>
+<td><code>lbound</code></td>
+<td>How well the model fits the documents it was trained on</td>
+<td>Higher is better, but it almost always rises with K, so it says little on its own</td>
 </tr>
 </tbody>
 </table>
-<p><code>plot(k_search)</code> shows them side by side. As with LDA, the diagnostics narrow the range and you choose within it by reading the topics.</p>
+<p>The numbers are hard to compare in a table, so we plot them. STM has a built-in plot, <code>plot(k_search)</code>, but we draw our own with ggplot so it matches the rest of the book.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">k_results</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">K</span>, <span class="va">heldout</span>, <span class="va">residual</span>, <span class="va">semcoh</span>, <span class="va">lbound</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="va">K</span>, names_to <span class="op">=</span> <span class="st">"diagnostic"</span>, values_to <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>diagnostic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span></span>
+<span>    <span class="va">diagnostic</span>,</span>
+<span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"heldout"</span>, <span class="st">"residual"</span>, <span class="st">"semcoh"</span>, <span class="st">"lbound"</span><span class="op">)</span>,</span>
+<span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Held-out likelihood (higher is better)"</span>,</span>
+<span>               <span class="st">"Residuals (lower is better)"</span>,</span>
+<span>               <span class="st">"Semantic coherence (higher is better)"</span>,</span>
+<span>               <span class="st">"Lower bound (higher is better)"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">K</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span>color <span class="op">=</span> <span class="va">vcu_teal</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span>color <span class="op">=</span> <span class="va">vcu_teal</span>, size <span class="op">=</span> <span class="fl">2.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span> <span class="va">diagnostic</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_x_continuous</span><span class="op">(</span>breaks <span class="op">=</span> <span class="va">k_values</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Number of topics (K)"</span>, y <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-searchk" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-searchk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-topic-stm_files/figure-html/fig-searchk-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-searchk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.3: Diagnostics for each number of topics. Each panel has its own vertical scale.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<code>pivot_longer()</code> reshapes the table from one column per diagnostic into two columns: the diagnostic’s name and its value. ggplot needs that “long” shape to draw one panel per diagnostic.</li>
+<li>
+<code>factor(..., levels, labels)</code> puts the panels in a sensible order and replaces the short column names with readable titles.</li>
+<li>
+<code>facet_wrap(~ diagnostic, scales = "free_y", ncol = 2)</code> draws one panel per diagnostic, two per row. <code>scales = "free_y"</code> gives each panel its own vertical scale, because the diagnostics are measured in completely different units. Compare the <strong>shape</strong> of each line, not the heights across panels.</li>
+<li>
+<code>scale_x_continuous(breaks = k_values)</code> puts tick marks at exactly the values of K we tried.</li>
+</ul>
+<p>The two diagnostics that usually matter most pull in opposite directions. As K grows, topics get narrower, so their words become more <strong>exclusive</strong>, but they also co-occur less, so <strong>coherence</strong> falls. Plotting one against the other shows the trade-off directly:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">k_results</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">semcoh</span>, <span class="va">exclus</span>, label <span class="op">=</span> <span class="va">K</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span>color <span class="op">=</span> <span class="va">vcu_teal</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_text</span><span class="op">(</span>vjust <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, size <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>expand <span class="op">=</span> <span class="fu">expansion</span><span class="op">(</span>mult <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Semantic coherence (higher is better)"</span>,</span>
+<span>       y <span class="op">=</span> <span class="st">"Exclusivity (higher is better)"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-semcoh-exclus" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-semcoh-exclus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-topic-stm_files/figure-html/fig-semcoh-exclus-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-semcoh-exclus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.4: Semantic coherence against exclusivity. Each point is one value of K. Points toward the upper right are better on both.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<code>label = K</code> tells ggplot which column to write next to each point, and <code>geom_text(vjust = -1)</code> writes it just above the point.</li>
+<li>
+<code>expansion(mult = 0.15)</code> adds a little room at the top and bottom so the labels are not cut off.</li>
+</ul>
+<p><strong>How to use the charts.</strong> No single K “wins” on every diagnostic, so do not look for one. Instead, look for a range of K that does reasonably well: held-out likelihood has stopped climbing, residuals have stopped dropping, and the coherence-exclusivity trade-off has not tipped too far in either direction. Then fit models at a couple of values in that range and choose by reading the topics, as we did with LDA. The diagnostics narrow the choice; reading the topics makes it.</p>
 </section><section id="cautions" class="level2" data-number="5.9"><h2 data-number="5.9" class="anchored" data-anchor-id="cautions">
 <span class="header-section-number">5.9</span> Cautions</h2>
 <ul>
@@ -1330,315 +1442,386 @@ Figure&nbsp;5.2: Difference in topic proportion, Graduate minus Undergraduate. I
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Topic Models II: Structural Topic Models {#sec-stm}</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>**Data for this chapter:** <span class="in">`data/vcu_cares_long.csv`</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>LDA gave us themes, but it treats every student the same. It cannot tell us whether graduate students raise different themes than undergraduates, except by a second step after the fact: take each document's topics and compare them across groups by hand.</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>The **structural topic model (STM)** (Roberts, Stewart, &amp; Tingley, 2019) builds that comparison into the model. You tell it about document-level characteristics, such as student level, and it lets the *prevalence* of each topic (how much of the text belongs to it) depend on them. The result is a topic model that can answer "which topics are more common among graduate students, and how sure are we?"</span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>By the end of this chapter you will be able to prepare documents for STM, fit a model, read its word lists, and test whether topic use differs between two groups.</span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
-<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/helpers.R"</span>)</span>
-<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stm)</span>
-<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>vcu <span class="ot">&lt;-</span> <span class="fu">load_vcu</span>()</span>
-<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## What STM adds</span></span>
-<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>STM does everything LDA does, and then some. If you read @sec-lda, the core ideas (topics are word lists, documents are mixes of topics, you choose K) all carry over.</span>
-<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> LDA <span class="pp">|</span> STM <span class="pp">|</span></span>
-<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
-<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Finds topics from word co-occurrence <span class="pp">|</span> Yes <span class="pp">|</span> Yes <span class="pp">|</span></span>
-<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Topic prevalence can depend on covariates <span class="pp">|</span> No <span class="pp">|</span> Yes (<span class="in">`prevalence`</span>) <span class="pp">|</span></span>
-<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Topic *wording* can depend on covariates <span class="pp">|</span> No <span class="pp">|</span> Yes (<span class="in">`content`</span>) <span class="pp">|</span></span>
-<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Built-in tools for choosing K and for effects <span class="pp">|</span> Few <span class="pp">|</span> Many (<span class="in">`searchK`</span>, <span class="in">`estimateEffect`</span>) <span class="pp">|</span></span>
-<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a>A **covariate** is just a characteristic of each document, such as the student's level. We use the first extension, **prevalence**: "does this characteristic change *how much* a student talks about each topic?" The second, **content**, asks "does it change *which words* they use for the same topic?" It is powerful but needs more data per group than we have.</span>
-<span id="cb19-34"><a href="#cb19-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-35"><a href="#cb19-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## Documents and covariates</span></span>
-<span id="cb19-36"><a href="#cb19-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-37"><a href="#cb19-37" aria-hidden="true" tabindex="-1"></a>As before, we combine each student's answers into one document. This time we also keep a covariate: student level. A small number of students are professional or missing a level, and one-off groups that small cannot support an estimate, so we compare undergraduates with graduate students.</span>
-<span id="cb19-38"><a href="#cb19-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-41"><a href="#cb19-41" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-42"><a href="#cb19-42" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: docs</span></span>
-<span id="cb19-43"><a href="#cb19-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-44"><a href="#cb19-44" aria-hidden="true" tabindex="-1"></a>docs <span class="ot">&lt;-</span> vcu <span class="sc">|&gt;</span></span>
-<span id="cb19-45"><a href="#cb19-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(level <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Undergraduate"</span>, <span class="st">"Graduate"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb19-46"><a href="#cb19-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(resp_id, level) <span class="sc">|&gt;</span></span>
-<span id="cb19-47"><a href="#cb19-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">text =</span> <span class="fu">paste</span>(text, <span class="at">collapse =</span> <span class="st">" "</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb19-48"><a href="#cb19-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">level =</span> <span class="fu">factor</span>(level, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Undergraduate"</span>, <span class="st">"Graduate"</span>)))</span>
-<span id="cb19-49"><a href="#cb19-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-50"><a href="#cb19-50" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(docs, level)</span>
-<span id="cb19-51"><a href="#cb19-51" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-52"><a href="#cb19-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-53"><a href="#cb19-53" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`filter(level %in% c("Undergraduate", "Graduate"))`</span> keeps answers from students in those two groups (<span class="in">`%in%`</span> means "is one of").</span>
-<span id="cb19-54"><a href="#cb19-54" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`group_by(resp_id, level)`</span> followed by <span class="in">`summarise(text = paste(text, collapse = " "))`</span> glues each student's answers into one block of text. This is the same "one document per student" idea as in the LDA chapter. We group by <span class="in">`level`</span> as well so that the level comes along with each student.</span>
-<span id="cb19-55"><a href="#cb19-55" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`mutate(level = factor(...))`</span> turns <span class="in">`level`</span> into a **factor**, a column with a fixed list of categories in a stated order. The order matters: the first level, "Undergraduate," becomes the **reference group** that the other is compared to, which will matter when we read the results.</span>
-<span id="cb19-56"><a href="#cb19-56" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`count(docs, level)`</span> shows how many students are in each group.</span>
-<span id="cb19-57"><a href="#cb19-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-58"><a href="#cb19-58" aria-hidden="true" tabindex="-1"></a><span class="fu">## Preprocess with `textProcessor()`</span></span>
-<span id="cb19-59"><a href="#cb19-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-60"><a href="#cb19-60" aria-hidden="true" tabindex="-1"></a>STM has its own preprocessing helper. By default it lowercases, removes punctuation and numbers, drops stop words, and stems words (cuts them to a root). We turn stemming off so that the topic words stay readable, and pass the same domain stop words used earlier.</span>
-<span id="cb19-61"><a href="#cb19-61" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-64"><a href="#cb19-64" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-65"><a href="#cb19-65" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: process</span></span>
-<span id="cb19-66"><a href="#cb19-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-67"><a href="#cb19-67" aria-hidden="true" tabindex="-1"></a>custom_stops <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"vcu"</span>, <span class="st">"student"</span>, <span class="st">"students"</span>, <span class="st">"like"</span>, <span class="st">"get"</span>, <span class="st">"just"</span>,</span>
-<span id="cb19-68"><a href="#cb19-68" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"really"</span>, <span class="st">"also"</span>, <span class="st">"can"</span>, <span class="st">"lot"</span>)</span>
-<span id="cb19-69"><a href="#cb19-69" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-70"><a href="#cb19-70" aria-hidden="true" tabindex="-1"></a>processed <span class="ot">&lt;-</span> <span class="fu">textProcessor</span>(</span>
-<span id="cb19-71"><a href="#cb19-71" aria-hidden="true" tabindex="-1"></a>  <span class="at">documents       =</span> docs<span class="sc">$</span>text,</span>
-<span id="cb19-72"><a href="#cb19-72" aria-hidden="true" tabindex="-1"></a>  <span class="at">metadata        =</span> docs,</span>
-<span id="cb19-73"><a href="#cb19-73" aria-hidden="true" tabindex="-1"></a>  <span class="at">stem            =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb19-74"><a href="#cb19-74" aria-hidden="true" tabindex="-1"></a>  <span class="at">customstopwords =</span> custom_stops,</span>
-<span id="cb19-75"><a href="#cb19-75" aria-hidden="true" tabindex="-1"></a>  <span class="at">verbose         =</span> <span class="cn">FALSE</span></span>
-<span id="cb19-76"><a href="#cb19-76" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb19-77"><a href="#cb19-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-78"><a href="#cb19-78" aria-hidden="true" tabindex="-1"></a><span class="co"># Drop words that appear in fewer than 5 documents, and the documents that</span></span>
-<span id="cb19-79"><a href="#cb19-79" aria-hidden="true" tabindex="-1"></a><span class="co"># end up empty. prepDocuments keeps the metadata aligned.</span></span>
-<span id="cb19-80"><a href="#cb19-80" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">prepDocuments</span>(processed<span class="sc">$</span>documents, processed<span class="sc">$</span>vocab, processed<span class="sc">$</span>meta,</span>
-<span id="cb19-81"><a href="#cb19-81" aria-hidden="true" tabindex="-1"></a>                     <span class="at">lower.thresh =</span> <span class="dv">5</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb19-82"><a href="#cb19-82" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-83"><a href="#cb19-83" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(out<span class="sc">$</span>documents); <span class="fu">length</span>(out<span class="sc">$</span>vocab)</span>
-<span id="cb19-84"><a href="#cb19-84" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-85"><a href="#cb19-85" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-86"><a href="#cb19-86" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`textProcessor()`</span> takes the text (<span class="in">`documents`</span>) and the table of characteristics that goes with it (<span class="in">`metadata`</span>). <span class="in">`stem = FALSE`</span> turns off stemming. <span class="in">`customstopwords`</span> adds our own stop words. <span class="in">`verbose = FALSE`</span> silences progress messages.</span>
-<span id="cb19-87"><a href="#cb19-87" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The result, <span class="in">`processed`</span>, bundles three things: <span class="in">`documents`</span> (the text converted to word counts), <span class="in">`vocab`</span> (the list of words), and <span class="in">`meta`</span> (the matching characteristics table). The dollar sign (<span class="in">`processed$vocab`</span>) picks one of them out.</span>
-<span id="cb19-88"><a href="#cb19-88" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`prepDocuments()`</span> cleans up further. The option <span class="in">`lower.thresh = 5`</span> removes words that appear in fewer than five documents (the same pruning we did for LDA), and removes any documents left empty.</span>
-<span id="cb19-89"><a href="#cb19-89" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The last line reports how many documents and how many words remain.</span>
-<span id="cb19-90"><a href="#cb19-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-91"><a href="#cb19-91" aria-hidden="true" tabindex="-1"></a>::: callout-warning</span>
-<span id="cb19-92"><a href="#cb19-92" aria-hidden="true" tabindex="-1"></a><span class="fu">## Metadata must stay aligned with documents</span></span>
-<span id="cb19-93"><a href="#cb19-93" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-94"><a href="#cb19-94" aria-hidden="true" tabindex="-1"></a>If <span class="in">`textProcessor`</span> or <span class="in">`prepDocuments`</span> drops a document, the metadata rows must go with it. Always use <span class="in">`out$meta`</span>, never the original <span class="in">`docs`</span>, in everything that follows. Mixing them up silently pairs the wrong covariate with the wrong document.</span>
-<span id="cb19-95"><a href="#cb19-95" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb19-96"><a href="#cb19-96" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-97"><a href="#cb19-97" aria-hidden="true" tabindex="-1"></a><span class="fu">## Fit the model</span></span>
-<span id="cb19-98"><a href="#cb19-98" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-101"><a href="#cb19-101" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-102"><a href="#cb19-102" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fit</span></span>
-<span id="cb19-103"><a href="#cb19-103" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-104"><a href="#cb19-104" aria-hidden="true" tabindex="-1"></a>K <span class="ot">&lt;-</span> <span class="dv">8</span></span>
-<span id="cb19-105"><a href="#cb19-105" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-106"><a href="#cb19-106" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">stm</span>(</span>
-<span id="cb19-107"><a href="#cb19-107" aria-hidden="true" tabindex="-1"></a>  <span class="at">documents  =</span> out<span class="sc">$</span>documents,</span>
-<span id="cb19-108"><a href="#cb19-108" aria-hidden="true" tabindex="-1"></a>  <span class="at">vocab      =</span> out<span class="sc">$</span>vocab,</span>
-<span id="cb19-109"><a href="#cb19-109" aria-hidden="true" tabindex="-1"></a>  <span class="at">K          =</span> K,</span>
-<span id="cb19-110"><a href="#cb19-110" aria-hidden="true" tabindex="-1"></a>  <span class="at">prevalence =</span> <span class="sc">~</span> level,</span>
-<span id="cb19-111"><a href="#cb19-111" aria-hidden="true" tabindex="-1"></a>  <span class="at">data       =</span> out<span class="sc">$</span>meta,</span>
-<span id="cb19-112"><a href="#cb19-112" aria-hidden="true" tabindex="-1"></a>  <span class="at">init.type  =</span> <span class="st">"Spectral"</span>,</span>
-<span id="cb19-113"><a href="#cb19-113" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed       =</span> <span class="dv">664</span>,</span>
-<span id="cb19-114"><a href="#cb19-114" aria-hidden="true" tabindex="-1"></a>  <span class="at">verbose    =</span> <span class="cn">FALSE</span></span>
-<span id="cb19-115"><a href="#cb19-115" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb19-116"><a href="#cb19-116" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-117"><a href="#cb19-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-118"><a href="#cb19-118" aria-hidden="true" tabindex="-1"></a>The options of <span class="in">`stm()`</span> that matter:</span>
-<span id="cb19-119"><a href="#cb19-119" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-120"><a href="#cb19-120" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Option <span class="pp">|</span> What it means <span class="pp">|</span></span>
-<span id="cb19-121"><a href="#cb19-121" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
-<span id="cb19-122"><a href="#cb19-122" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`documents`</span>, <span class="in">`vocab`</span> <span class="pp">|</span> The prepared text and word list <span class="pp">|</span></span>
-<span id="cb19-123"><a href="#cb19-123" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`K = 8`</span> <span class="pp">|</span> The number of topics. We pick eight as a starting point, as with LDA <span class="pp">|</span></span>
-<span id="cb19-124"><a href="#cb19-124" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`prevalence = ~ level`</span> <span class="pp">|</span> The key option. This is a **formula**: the <span class="in">`~`</span> (tilde) reads "depends on." So topic proportions are allowed to depend on <span class="in">`level`</span>. You can add more covariates with <span class="in">`+`</span>, for example <span class="in">`~ level + source`</span> <span class="pp">|</span></span>
-<span id="cb19-125"><a href="#cb19-125" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`data = out$meta`</span> <span class="pp">|</span> The table that holds those covariates, one row per document <span class="pp">|</span></span>
-<span id="cb19-126"><a href="#cb19-126" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`init.type = "Spectral"`</span> <span class="pp">|</span> How the model begins its search. "Spectral" is a deterministic, stable starting point, so you get the same topics each time without hunting for a good random seed <span class="pp">|</span></span>
-<span id="cb19-127"><a href="#cb19-127" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`seed = 664`</span> <span class="pp">|</span> A random seed, for the parts that still involve chance <span class="pp">|</span></span>
-<span id="cb19-128"><a href="#cb19-128" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`verbose = FALSE`</span> <span class="pp">|</span> Do not print the progress of each iteration <span class="pp">|</span></span>
-<span id="cb19-129"><a href="#cb19-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-130"><a href="#cb19-130" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading the topics</span></span>
-<span id="cb19-131"><a href="#cb19-131" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-132"><a href="#cb19-132" aria-hidden="true" tabindex="-1"></a><span class="in">`labelTopics()`</span> reports four word lists per topic. Two matter most:</span>
-<span id="cb19-133"><a href="#cb19-133" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-134"><a href="#cb19-134" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Prob**: the most probable words (like LDA's beta)</span>
-<span id="cb19-135"><a href="#cb19-135" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**FREX**: words that are both **fr**equent *and* **ex**clusive to the topic. These are usually the best for naming, because they avoid words that are common everywhere.</span>
-<span id="cb19-136"><a href="#cb19-136" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-137"><a href="#cb19-137" aria-hidden="true" tabindex="-1"></a>(The other two, **Lift** and **Score**, are other ways of favoring distinctive words.)</span>
-<span id="cb19-138"><a href="#cb19-138" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-141"><a href="#cb19-141" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-142"><a href="#cb19-142" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: labels</span></span>
-<span id="cb19-143"><a href="#cb19-143" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-144"><a href="#cb19-144" aria-hidden="true" tabindex="-1"></a><span class="fu">labelTopics</span>(fit, <span class="at">n =</span> <span class="dv">7</span>)</span>
-<span id="cb19-145"><a href="#cb19-145" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-146"><a href="#cb19-146" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-147"><a href="#cb19-147" aria-hidden="true" tabindex="-1"></a><span class="in">`n = 7`</span> asks for seven words in each list. Name each topic from FREX plus Prob, as you did for LDA.</span>
-<span id="cb19-148"><a href="#cb19-148" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-149"><a href="#cb19-149" aria-hidden="true" tabindex="-1"></a>::: callout-note</span>
-<span id="cb19-150"><a href="#cb19-150" aria-hidden="true" tabindex="-1"></a><span class="fu">## An example of reading these lists</span></span>
-<span id="cb19-151"><a href="#cb19-151" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-152"><a href="#cb19-152" aria-hidden="true" tabindex="-1"></a>Here is how the topics look on the synthetic data (the starting point is deterministic, so you should see the same ones). Reading each topic's FREX and Lift words:</span>
-<span id="cb19-153"><a href="#cb19-153" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-154"><a href="#cb19-154" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Topic <span class="pp">|</span> Words that stand out <span class="pp">|</span> A reasonable name <span class="pp">|</span></span>
-<span id="cb19-155"><a href="#cb19-155" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
-<span id="cb19-156"><a href="#cb19-156" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 <span class="pp">|</span> options, charge, commuter, nobody, lower <span class="pp">|</span> Commuting options and cost <span class="pp">|</span></span>
-<span id="cb19-157"><a href="#cb19-157" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> map, near, signs, walks, safety, police <span class="pp">|</span> Campus safety and signage <span class="pp">|</span></span>
-<span id="cb19-158"><a href="#cb19-158" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 <span class="pp">|</span> learn, place, resources, mental, clinic, health <span class="pp">|</span> Health resources <span class="pp">|</span></span>
-<span id="cb19-159"><a href="#cb19-159" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 4 <span class="pp">|</span> wait, reduce, therapy, academic, compared <span class="pp">|</span> Wait times for support <span class="pp">|</span></span>
-<span id="cb19-160"><a href="#cb19-160" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5 <span class="pp">|</span> feedback, assignments, faculty, planning <span class="pp">|</span> Faculty feedback <span class="pp">|</span></span>
-<span id="cb19-161"><a href="#cb19-161" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 6 <span class="pp">|</span> aid, paperwork, front, welcome, knowledge, inconsistent <span class="pp">|</span> Staff and aid paperwork <span class="pp">|</span></span>
-<span id="cb19-162"><a href="#cb19-162" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 7 <span class="pp">|</span> laptop, loan, made, big, difference <span class="pp">|</span> Technology help that "made a difference" <span class="pp">|</span></span>
-<span id="cb19-163"><a href="#cb19-163" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 8 <span class="pp">|</span> says, wants, thinks, asks, recommends, mentioned <span class="pp">|</span> **A writing style, not a subject** <span class="pp">|</span></span>
-<span id="cb19-164"><a href="#cb19-164" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-165"><a href="#cb19-165" aria-hidden="true" tabindex="-1"></a>Notice topic 8. Its words ("says," "wants," "thinks") are not about anything at VCU. They come from the third-person note-taking style of the paper forms, where interviewers wrote down what students said instead of quoting them. A topic model finds *any* recurring pattern of words, and a style of writing is one. That is not a failure, but it is a reminder that a topic is a pattern in words, which may or may not be a theme. Whenever one topic's words look like grammar or phrasing, ask whether it tracks *how the text was collected* rather than *what people said*.</span>
-<span id="cb19-166"><a href="#cb19-166" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-167"><a href="#cb19-167" aria-hidden="true" tabindex="-1"></a>Names like these are your interpretation, and a colleague might name them differently. Write down your reasoning so that it can be questioned.</span>
-<span id="cb19-168"><a href="#cb19-168" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb19-169"><a href="#cb19-169" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-170"><a href="#cb19-170" aria-hidden="true" tabindex="-1"></a>Then check the names against real text with <span class="in">`findThoughts()`</span>, which returns the documents most dominated by a topic.</span>
-<span id="cb19-171"><a href="#cb19-171" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-174"><a href="#cb19-174" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-175"><a href="#cb19-175" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: thoughts</span></span>
-<span id="cb19-176"><a href="#cb19-176" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-177"><a href="#cb19-177" aria-hidden="true" tabindex="-1"></a>thoughts <span class="ot">&lt;-</span> <span class="fu">findThoughts</span>(fit, <span class="at">texts =</span> out<span class="sc">$</span>meta<span class="sc">$</span>text, <span class="at">n =</span> <span class="dv">2</span>, <span class="at">topics =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
-<span id="cb19-178"><a href="#cb19-178" aria-hidden="true" tabindex="-1"></a>thoughts<span class="sc">$</span>docs[[<span class="dv">1</span>]]</span>
-<span id="cb19-179"><a href="#cb19-179" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-180"><a href="#cb19-180" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-181"><a href="#cb19-181" aria-hidden="true" tabindex="-1"></a><span class="in">`texts`</span> supplies the original text to display, <span class="in">`n = 2`</span> asks for the two best examples per topic, and <span class="in">`topics = 1:3`</span> limits it to topics 1 through 3. (<span class="in">`1:3`</span> is R shorthand for "1, 2, 3.") The result is a list with one entry per topic, so <span class="in">`thoughts$docs[[1]]`</span> shows the examples for the first. The double square brackets pick one item from a list.</span>
-<span id="cb19-182"><a href="#cb19-182" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-183"><a href="#cb19-183" aria-hidden="true" tabindex="-1"></a>Repeat for each topic. A topic whose top documents do not hang together is not ready to be reported.</span>
-<span id="cb19-184"><a href="#cb19-184" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-185"><a href="#cb19-185" aria-hidden="true" tabindex="-1"></a><span class="fu">## How big is each topic?</span></span>
-<span id="cb19-186"><a href="#cb19-186" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-189"><a href="#cb19-189" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-190"><a href="#cb19-190" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-summary</span></span>
-<span id="cb19-191"><a href="#cb19-191" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Expected topic proportions, with the top words of each topic."</span></span>
-<span id="cb19-192"><a href="#cb19-192" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
-<span id="cb19-193"><a href="#cb19-193" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-194"><a href="#cb19-194" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit, <span class="at">type =</span> <span class="st">"summary"</span>, <span class="at">n =</span> <span class="dv">3</span>, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.4</span>))</span>
-<span id="cb19-195"><a href="#cb19-195" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-196"><a href="#cb19-196" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-197"><a href="#cb19-197" aria-hidden="true" tabindex="-1"></a>This draws one row per topic, sorted from the largest to the smallest. Each row has a horizontal line running from zero to the topic's expected share of all the text, and a label listing the topic's top words. <span class="in">`n = 3`</span> sets the number of words in each label (we use three so that the labels fit; with more, the longest ones run off the edge of the chart), and <span class="in">`xlim`</span> sets the horizontal range. (This chart uses R's basic plotting, not <span class="in">`ggplot2`</span>, so it looks a little different from the others.)</span>
-<span id="cb19-198"><a href="#cb19-198" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-199"><a href="#cb19-199" aria-hidden="true" tabindex="-1"></a>**What the chart shows in our run.** The horizontal axis is the **expected topic proportion**: the average share of each student's text that belongs to the topic. Read the end of each line against the axis.</span>
-<span id="cb19-200"><a href="#cb19-200" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-201"><a href="#cb19-201" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The topics are close to equal in size.** Seven of the eight lines end between about 0.12 and 0.14 (12 to 14%). With eight topics, an exactly even split would be 12.5%, so the model has divided the text into topics of similar weight, and no single topic dominates.</span>
-<span id="cb19-202"><a href="#cb19-202" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The one clear exception is the smallest topic.** Topic 8 ("says, concerned, mentioned, wants, thinks") ends near 0.08, about 8% of the text. That is the note-taking-style topic, which comes only from the paper forms, a minority of the students, so a smaller share is just what we should expect.</span>
-<span id="cb19-203"><a href="#cb19-203" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The order is a mild ranking, not a verdict.** Topic 4 is on top at roughly 0.14, followed by topics 1, 7, 2, 5, 6, and 3, all within a couple of percentage points of each other. Differences that small should not be over-interpreted.</span>
-<span id="cb19-204"><a href="#cb19-204" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-205"><a href="#cb19-205" aria-hidden="true" tabindex="-1"></a>As with the LDA chart, *size is not importance*. A topic that is large because it collects generic words ("better, options, system, good" in topic 1) and a topic that is small because it is specific can both be useful. The point of this chart is orientation: it tells you how the text is divided before you look at the differences between groups.</span>
-<span id="cb19-206"><a href="#cb19-206" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-207"><a href="#cb19-207" aria-hidden="true" tabindex="-1"></a><span class="fu">## The payoff: topics by student level</span></span>
-<span id="cb19-208"><a href="#cb19-208" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-209"><a href="#cb19-209" aria-hidden="true" tabindex="-1"></a>Now we can ask whether graduate and undergraduate students differ. <span class="in">`estimateEffect()`</span> fits a simple regression for each topic, and then correctly accounts for the fact that each document's topic proportions are themselves *estimates* rather than known facts.</span>
-<span id="cb19-210"><a href="#cb19-210" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-213"><a href="#cb19-213" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-214"><a href="#cb19-214" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: effect</span></span>
-<span id="cb19-215"><a href="#cb19-215" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-216"><a href="#cb19-216" aria-hidden="true" tabindex="-1"></a>effect <span class="ot">&lt;-</span> <span class="fu">estimateEffect</span>(<span class="dv">1</span><span class="sc">:</span>K <span class="sc">~</span> level, fit, <span class="at">metadata =</span> out<span class="sc">$</span>meta)</span>
-<span id="cb19-217"><a href="#cb19-217" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(effect, <span class="at">topics =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
-<span id="cb19-218"><a href="#cb19-218" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-219"><a href="#cb19-219" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-220"><a href="#cb19-220" aria-hidden="true" tabindex="-1"></a>::: callout-note</span>
-<span id="cb19-221"><a href="#cb19-221" aria-hidden="true" tabindex="-1"></a><span class="fu">## What is a regression, in one paragraph?</span></span>
-<span id="cb19-222"><a href="#cb19-222" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-223"><a href="#cb19-223" aria-hidden="true" tabindex="-1"></a>A **regression** estimates how much an outcome changes when something else changes. Here the outcome is "the share of a student's text that belongs to topic *k*," and the "something else" is whether the student is a graduate student. The answer is a **coefficient**: the difference in that share between the groups. A **standard error** says how uncertain that difference is. A rough rule is that a coefficient more than about two standard errors from zero is unlikely to be pure chance.</span>
-<span id="cb19-224"><a href="#cb19-224" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb19-225"><a href="#cb19-225" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-226"><a href="#cb19-226" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`1:K ~ level`</span> is the formula: "for topics 1 through K, relate the topic share to <span class="in">`level`</span>."</span>
-<span id="cb19-227"><a href="#cb19-227" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`metadata = out$meta`</span> supplies the covariates.</span>
-<span id="cb19-228"><a href="#cb19-228" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`summary(effect, topics = 1:3)`</span> prints the results for the first three topics.</span>
-<span id="cb19-229"><a href="#cb19-229" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-230"><a href="#cb19-230" aria-hidden="true" tabindex="-1"></a>Each topic's results have an **intercept** (the expected topic share for undergraduates, the reference group) and a `levelGraduate` coefficient (how much higher or lower graduate students are). A coefficient of 0.03 means graduate students devote 3 percentage points more of their answers to that topic. Look at the **Estimate**, the **Std. Error**, and the p-value column. The p-value is the chance of seeing a difference this big if there were really none; small values (conventionally under 0.05) suggest a real difference.</span>
-<span id="cb19-231"><a href="#cb19-231" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-232"><a href="#cb19-232" aria-hidden="true" tabindex="-1"></a>Here is what the first three topics showed. Topics 1 and 3 have coefficients near zero (0.001 and -0.004) with large p-values (0.95 and 0.79): no evidence of a difference. Topic 2 stands out. Graduate students are estimated to use it about 4 percentage points more (0.041, p = 0.002), which looks like a clear finding. The plot below shows all eight topics, and a second topic turns out to stand out too.</span>
-<span id="cb19-233"><a href="#cb19-233" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-234"><a href="#cb19-234" aria-hidden="true" tabindex="-1"></a>::: callout-warning</span>
-<span id="cb19-235"><a href="#cb19-235" aria-hidden="true" tabindex="-1"></a><span class="fu">## A false alarm, by construction</span></span>
-<span id="cb19-236"><a href="#cb19-236" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-237"><a href="#cb19-237" aria-hidden="true" tabindex="-1"></a>In the synthetic data, student level was assigned at random, so there is **no real difference** between graduate and undergraduate students to find. A "significant" result for topic 2 (and, as the plot below shows, a borderline one for topic 8) is therefore a false alarm. This is exactly what the next warning predicts: when you test eight topics at once, something will occasionally look significant by chance. It is also the best argument for the habit this book keeps repeating. Before believing a topic-by-group difference, read the documents behind it, and ask whether the story makes sense and whether it would hold up in a different sample.</span>
-<span id="cb19-238"><a href="#cb19-238" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb19-239"><a href="#cb19-239" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-240"><a href="#cb19-240" aria-hidden="true" tabindex="-1"></a>Rather than read eight regression tables, plot the differences.</span>
-<span id="cb19-241"><a href="#cb19-241" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-244"><a href="#cb19-244" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-245"><a href="#cb19-245" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-effect</span></span>
-<span id="cb19-246"><a href="#cb19-246" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Difference in topic proportion, Graduate minus Undergraduate. Intervals that cross zero are not distinguishable from no difference."</span></span>
-<span id="cb19-247"><a href="#cb19-247" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
-<span id="cb19-248"><a href="#cb19-248" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-249"><a href="#cb19-249" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(effect,</span>
-<span id="cb19-250"><a href="#cb19-250" aria-hidden="true" tabindex="-1"></a>     <span class="at">covariate  =</span> <span class="st">"level"</span>,</span>
-<span id="cb19-251"><a href="#cb19-251" aria-hidden="true" tabindex="-1"></a>     <span class="at">topics     =</span> <span class="dv">1</span><span class="sc">:</span>K,</span>
-<span id="cb19-252"><a href="#cb19-252" aria-hidden="true" tabindex="-1"></a>     <span class="at">model      =</span> fit,</span>
-<span id="cb19-253"><a href="#cb19-253" aria-hidden="true" tabindex="-1"></a>     <span class="at">method     =</span> <span class="st">"difference"</span>,</span>
-<span id="cb19-254"><a href="#cb19-254" aria-hidden="true" tabindex="-1"></a>     <span class="at">cov.value1 =</span> <span class="st">"Graduate"</span>,</span>
-<span id="cb19-255"><a href="#cb19-255" aria-hidden="true" tabindex="-1"></a>     <span class="at">cov.value2 =</span> <span class="st">"Undergraduate"</span>,</span>
-<span id="cb19-256"><a href="#cb19-256" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab       =</span> <span class="st">"More undergraduate  &lt;----&gt;  More graduate"</span>,</span>
-<span id="cb19-257"><a href="#cb19-257" aria-hidden="true" tabindex="-1"></a>     <span class="at">labeltype  =</span> <span class="st">"custom"</span>,</span>
-<span id="cb19-258"><a href="#cb19-258" aria-hidden="true" tabindex="-1"></a>     <span class="at">custom.labels =</span> <span class="fu">paste</span>(<span class="st">"Topic"</span>, <span class="dv">1</span><span class="sc">:</span>K),</span>
-<span id="cb19-259"><a href="#cb19-259" aria-hidden="true" tabindex="-1"></a>     <span class="at">verbose.labels =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb19-260"><a href="#cb19-260" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-261"><a href="#cb19-261" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-262"><a href="#cb19-262" aria-hidden="true" tabindex="-1"></a>The options explained:</span>
-<span id="cb19-263"><a href="#cb19-263" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-264"><a href="#cb19-264" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`covariate = "level"`</span> says which characteristic we are comparing on.</span>
-<span id="cb19-265"><a href="#cb19-265" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`method = "difference"`</span> plots the difference between two groups. <span class="in">`cov.value1 = "Graduate"`</span> and <span class="in">`cov.value2 = "Undergraduate"`</span> say which two, and the difference is the first minus the second. So a dot to the right of zero means graduate students use the topic *more*.</span>
-<span id="cb19-266"><a href="#cb19-266" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`model = fit`</span> supplies the fitted model (needed for labels).</span>
-<span id="cb19-267"><a href="#cb19-267" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`xlab`</span> sets the label of the horizontal axis. <span class="in">`labeltype = "custom"`</span> with <span class="in">`custom.labels`</span> lets us label each row "Topic 1," "Topic 2," and so on, instead of listing words. (<span class="in">`paste("Topic", 1:K)`</span> builds those labels.)</span>
-<span id="cb19-268"><a href="#cb19-268" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-269"><a href="#cb19-269" aria-hidden="true" tabindex="-1"></a>Read this the way you read any effect estimate: look at the **interval**, the horizontal line through each dot, which shows the range of plausible differences. If the line crosses zero, the data are consistent with no difference at all. Most intervals will cross zero, because we have fewer than 200 graduate students. A topic whose interval clearly excludes zero is a candidate finding. Go back and read the graduate and undergraduate documents for that topic before saying anything about it.</span>
-<span id="cb19-270"><a href="#cb19-270" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-271"><a href="#cb19-271" aria-hidden="true" tabindex="-1"></a><span class="fu">### Reading the chart from our run</span></span>
-<span id="cb19-272"><a href="#cb19-272" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-273"><a href="#cb19-273" aria-hidden="true" tabindex="-1"></a>Each row is a topic. The dot is the estimated difference in the share of a student's text (graduate minus undergraduate), and the line is its 95% interval. The dashed vertical line marks zero, "no difference." A dot to the right of it means graduate students use the topic more; to the left, undergraduates do. The whole horizontal range is small, from about -0.06 to +0.06, which means differences of at most a few percentage points.</span>
-<span id="cb19-274"><a href="#cb19-274" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-275"><a href="#cb19-275" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Six of the eight lines cross zero.** Topics 1, 3, 4, 5, 6, and 7 all have dots close to zero and lines that straddle it. For these there is no evidence of any difference. Topic 7's dot is a little to the left (about -0.013) but its line is wide, so it is well within the noise.</span>
-<span id="cb19-276"><a href="#cb19-276" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Topic 2 sits to the right of zero.** The dot is at about +0.04, and the whole line (roughly +0.015 to +0.065) is right of the dashed line. Taken at face value, graduate students use topic 2 more.</span>
-<span id="cb19-277"><a href="#cb19-277" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Topic 8 sits to the left of zero, barely.** The dot is at about -0.03, and the line (roughly -0.065 to -0.002) only just stays on the left side of zero. Taken at face value, undergraduates use this topic more. Topic 8 is the note-taking-style topic from earlier, which is exactly the kind of result that tempts a story ("graduate students were interviewed differently"). A line that *just* clears zero deserves extra skepticism.</span>
-<span id="cb19-278"><a href="#cb19-278" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-279"><a href="#cb19-279" aria-hidden="true" tabindex="-1"></a>Both of those results are false alarms. Student level was assigned at random in this synthetic data, so there is nothing to find. Two of eight is a bit more than the roughly 0.4 you would expect by chance at the 5% level, but it is not out of the question, and it is a vivid illustration of why the "eight topics, eight tests" warning below matters. This chart looks like a finding. Reading the documents behind topics 2 and 8, and noticing that a plausible story is easy to invent, is what protects you from reporting it.</span>
-<span id="cb19-280"><a href="#cb19-280" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-281"><a href="#cb19-281" aria-hidden="true" tabindex="-1"></a>A note on the picture itself: the labels are drawn next to the dots, so a label may touch the dashed line (as "Topic 2" does). That is cosmetic and comes from the plotting function.</span>
-<span id="cb19-282"><a href="#cb19-282" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-283"><a href="#cb19-283" aria-hidden="true" tabindex="-1"></a>::: callout-important</span>
-<span id="cb19-284"><a href="#cb19-284" aria-hidden="true" tabindex="-1"></a><span class="fu">## Eight topics, eight tests</span></span>
-<span id="cb19-285"><a href="#cb19-285" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-286"><a href="#cb19-286" aria-hidden="true" tabindex="-1"></a>We are looking at eight differences at once. If there were no true differences, about one interval in twenty would still miss zero by chance, and with eight topics you should expect it to happen sometimes. (A standard remedy is to demand stronger evidence when you run many tests, for example by dividing the 0.05 cutoff by the number of tests.) Treat the topic-by-level comparisons as a way to generate hypotheses, and confirm anything interesting by reading and by a different sample if you can.</span>
-<span id="cb19-287"><a href="#cb19-287" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb19-288"><a href="#cb19-288" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-289"><a href="#cb19-289" aria-hidden="true" tabindex="-1"></a><span class="fu">## Choosing K with `searchK()`</span></span>
-<span id="cb19-290"><a href="#cb19-290" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-291"><a href="#cb19-291" aria-hidden="true" tabindex="-1"></a>STM includes tools for comparing values of K using several diagnostics.</span>
-<span id="cb19-292"><a href="#cb19-292" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-295"><a href="#cb19-295" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-296"><a href="#cb19-296" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: searchk</span></span>
-<span id="cb19-297"><a href="#cb19-297" aria-hidden="true" tabindex="-1"></a><span class="co">#| eval: false</span></span>
-<span id="cb19-298"><a href="#cb19-298" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-299"><a href="#cb19-299" aria-hidden="true" tabindex="-1"></a><span class="co"># Takes a few minutes; run it when you are ready to wait</span></span>
-<span id="cb19-300"><a href="#cb19-300" aria-hidden="true" tabindex="-1"></a>k_search <span class="ot">&lt;-</span> <span class="fu">searchK</span>(out<span class="sc">$</span>documents, out<span class="sc">$</span>vocab, <span class="at">K =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>, <span class="dv">12</span>),</span>
-<span id="cb19-301"><a href="#cb19-301" aria-hidden="true" tabindex="-1"></a>                    <span class="at">prevalence =</span> <span class="sc">~</span> level, <span class="at">data =</span> out<span class="sc">$</span>meta,</span>
-<span id="cb19-302"><a href="#cb19-302" aria-hidden="true" tabindex="-1"></a>                    <span class="at">init.type =</span> <span class="st">"Spectral"</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb19-303"><a href="#cb19-303" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-304"><a href="#cb19-304" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(k_search)</span>
-<span id="cb19-305"><a href="#cb19-305" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-306"><a href="#cb19-306" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-307"><a href="#cb19-307" aria-hidden="true" tabindex="-1"></a>This block is set to display only (<span class="in">`eval: false`</span>) because it takes a few minutes. <span class="in">`searchK()`</span> fits a model for each K you list and measures:</span>
-<span id="cb19-308"><a href="#cb19-308" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-309"><a href="#cb19-309" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Diagnostic <span class="pp">|</span> In plain terms <span class="pp">|</span> Look for <span class="pp">|</span></span>
-<span id="cb19-310"><a href="#cb19-310" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
-<span id="cb19-311"><a href="#cb19-311" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Held-out likelihood** <span class="pp">|</span> How well the model predicts words in documents it did not see during fitting <span class="pp">|</span> A K where the curve stops climbing <span class="pp">|</span></span>
-<span id="cb19-312"><a href="#cb19-312" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Residuals** <span class="pp">|</span> How much the model's predictions miss by <span class="pp">|</span> Lower is better <span class="pp">|</span></span>
-<span id="cb19-313"><a href="#cb19-313" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Semantic coherence** <span class="pp">|</span> Whether a topic's top words tend to appear together in the same documents <span class="pp">|</span> Higher is better, but it usually falls as K grows <span class="pp">|</span></span>
-<span id="cb19-314"><a href="#cb19-314" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Exclusivity** <span class="pp">|</span> Whether a topic's words are unique to it <span class="pp">|</span> Higher is better <span class="pp">|</span></span>
-<span id="cb19-315"><a href="#cb19-315" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-316"><a href="#cb19-316" aria-hidden="true" tabindex="-1"></a><span class="in">`plot(k_search)`</span> shows them side by side. As with LDA, the diagnostics narrow the range and you choose within it by reading the topics.</span>
-<span id="cb19-317"><a href="#cb19-317" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-318"><a href="#cb19-318" aria-hidden="true" tabindex="-1"></a><span class="fu">## Cautions</span></span>
-<span id="cb19-319"><a href="#cb19-319" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-320"><a href="#cb19-320" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The covariate adjusts topic prevalence; it does not explain it.** A difference by level could reflect program differences, the interviewer, or who was available at which event.</span>
-<span id="cb19-321"><a href="#cb19-321" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Small groups give wide intervals.** If a result matters, check it by reading the underlying documents.</span>
-<span id="cb19-322"><a href="#cb19-322" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**STM is still a bag-of-words model.** It treats each document as a bag of words and does not read word order, negation, or sarcasm.</span>
-<span id="cb19-323"><a href="#cb19-323" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-324"><a href="#cb19-324" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
-<span id="cb19-325"><a href="#cb19-325" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-326"><a href="#cb19-326" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>STM is LDA that knows about your covariates: you tell it the characteristics of each document, and it lets topic prevalence vary with them.</span>
-<span id="cb19-327"><a href="#cb19-327" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Name topics from **FREX** words, then verify with <span class="in">`findThoughts()`</span>.</span>
-<span id="cb19-328"><a href="#cb19-328" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`estimateEffect()`</span> gives properly uncertain comparisons of topic prevalence between groups. Read the intervals, not just the dots.</span>
-<span id="cb19-329"><a href="#cb19-329" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Use <span class="in">`out$meta`</span>, not your original data frame, after preprocessing.</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Topic Models II: Structural Topic Models {#sec-stm}</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>**Data for this chapter:** <span class="in">`data/vcu_cares_long.csv`</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>LDA gave us themes, but it treats every student the same. It cannot tell us whether graduate students raise different themes than undergraduates, except by a second step after the fact: take each document's topics and compare them across groups by hand.</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>The **structural topic model (STM)** (Roberts, Stewart, &amp; Tingley, 2019) builds that comparison into the model. You tell it about document-level characteristics, such as student level, and it lets the *prevalence* of each topic (how much of the text belongs to it) depend on them. The result is a topic model that can answer "which topics are more common among graduate students, and how sure are we?"</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>By the end of this chapter you will be able to prepare documents for STM, fit a model, read its word lists, and test whether topic use differs between two groups.</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/helpers.R"</span>)</span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stm)</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>vcu <span class="ot">&lt;-</span> <span class="fu">load_vcu</span>()</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## What STM adds</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>STM does everything LDA does, and then some. If you read @sec-lda, the core ideas (topics are word lists, documents are mixes of topics, you choose K) all carry over.</span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> LDA <span class="pp">|</span> STM <span class="pp">|</span></span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Finds topics from word co-occurrence <span class="pp">|</span> Yes <span class="pp">|</span> Yes <span class="pp">|</span></span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Topic prevalence can depend on covariates <span class="pp">|</span> No <span class="pp">|</span> Yes (<span class="in">`prevalence`</span>) <span class="pp">|</span></span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Topic *wording* can depend on covariates <span class="pp">|</span> No <span class="pp">|</span> Yes (<span class="in">`content`</span>) <span class="pp">|</span></span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Built-in tools for choosing K and for effects <span class="pp">|</span> Few <span class="pp">|</span> Many (<span class="in">`searchK`</span>, <span class="in">`estimateEffect`</span>) <span class="pp">|</span></span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a>A **covariate** is just a characteristic of each document, such as the student's level. We use the first extension, **prevalence**: "does this characteristic change *how much* a student talks about each topic?" The second, **content**, asks "does it change *which words* they use for the same topic?" It is powerful but needs more data per group than we have.</span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## Documents and covariates</span></span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a>As before, we combine each student's answers into one document. This time we also keep a covariate: student level. A small number of students are professional or missing a level, and one-off groups that small cannot support an estimate, so we compare undergraduates with graduate students.</span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-41"><a href="#cb22-41" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-42"><a href="#cb22-42" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: docs</span></span>
+<span id="cb22-43"><a href="#cb22-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-44"><a href="#cb22-44" aria-hidden="true" tabindex="-1"></a>docs <span class="ot">&lt;-</span> vcu <span class="sc">|&gt;</span></span>
+<span id="cb22-45"><a href="#cb22-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(level <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Undergraduate"</span>, <span class="st">"Graduate"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb22-46"><a href="#cb22-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(resp_id, level) <span class="sc">|&gt;</span></span>
+<span id="cb22-47"><a href="#cb22-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">text =</span> <span class="fu">paste</span>(text, <span class="at">collapse =</span> <span class="st">" "</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-48"><a href="#cb22-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">level =</span> <span class="fu">factor</span>(level, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Undergraduate"</span>, <span class="st">"Graduate"</span>)))</span>
+<span id="cb22-49"><a href="#cb22-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-50"><a href="#cb22-50" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(docs, level)</span>
+<span id="cb22-51"><a href="#cb22-51" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-52"><a href="#cb22-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-53"><a href="#cb22-53" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`filter(level %in% c("Undergraduate", "Graduate"))`</span> keeps answers from students in those two groups (<span class="in">`%in%`</span> means "is one of").</span>
+<span id="cb22-54"><a href="#cb22-54" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`group_by(resp_id, level)`</span> followed by <span class="in">`summarise(text = paste(text, collapse = " "))`</span> glues each student's answers into one block of text. This is the same "one document per student" idea as in the LDA chapter. We group by <span class="in">`level`</span> as well so that the level comes along with each student.</span>
+<span id="cb22-55"><a href="#cb22-55" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`mutate(level = factor(...))`</span> turns <span class="in">`level`</span> into a **factor**, a column with a fixed list of categories in a stated order. The order matters: the first level, "Undergraduate," becomes the **reference group** that the other is compared to, which will matter when we read the results.</span>
+<span id="cb22-56"><a href="#cb22-56" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`count(docs, level)`</span> shows how many students are in each group.</span>
+<span id="cb22-57"><a href="#cb22-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-58"><a href="#cb22-58" aria-hidden="true" tabindex="-1"></a><span class="fu">## Preprocess with `textProcessor()`</span></span>
+<span id="cb22-59"><a href="#cb22-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-60"><a href="#cb22-60" aria-hidden="true" tabindex="-1"></a>STM has its own preprocessing helper. By default it lowercases, removes punctuation and numbers, drops stop words, and stems words (cuts them to a root). We turn stemming off so that the topic words stay readable, and pass the same domain stop words used earlier.</span>
+<span id="cb22-61"><a href="#cb22-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-64"><a href="#cb22-64" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-65"><a href="#cb22-65" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: process</span></span>
+<span id="cb22-66"><a href="#cb22-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-67"><a href="#cb22-67" aria-hidden="true" tabindex="-1"></a>custom_stops <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"vcu"</span>, <span class="st">"student"</span>, <span class="st">"students"</span>, <span class="st">"like"</span>, <span class="st">"get"</span>, <span class="st">"just"</span>,</span>
+<span id="cb22-68"><a href="#cb22-68" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"really"</span>, <span class="st">"also"</span>, <span class="st">"can"</span>, <span class="st">"lot"</span>)</span>
+<span id="cb22-69"><a href="#cb22-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-70"><a href="#cb22-70" aria-hidden="true" tabindex="-1"></a>processed <span class="ot">&lt;-</span> <span class="fu">textProcessor</span>(</span>
+<span id="cb22-71"><a href="#cb22-71" aria-hidden="true" tabindex="-1"></a>  <span class="at">documents       =</span> docs<span class="sc">$</span>text,</span>
+<span id="cb22-72"><a href="#cb22-72" aria-hidden="true" tabindex="-1"></a>  <span class="at">metadata        =</span> docs,</span>
+<span id="cb22-73"><a href="#cb22-73" aria-hidden="true" tabindex="-1"></a>  <span class="at">stem            =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb22-74"><a href="#cb22-74" aria-hidden="true" tabindex="-1"></a>  <span class="at">customstopwords =</span> custom_stops,</span>
+<span id="cb22-75"><a href="#cb22-75" aria-hidden="true" tabindex="-1"></a>  <span class="at">verbose         =</span> <span class="cn">FALSE</span></span>
+<span id="cb22-76"><a href="#cb22-76" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-77"><a href="#cb22-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-78"><a href="#cb22-78" aria-hidden="true" tabindex="-1"></a><span class="co"># Drop words that appear in fewer than 5 documents, and the documents that</span></span>
+<span id="cb22-79"><a href="#cb22-79" aria-hidden="true" tabindex="-1"></a><span class="co"># end up empty. prepDocuments keeps the metadata aligned.</span></span>
+<span id="cb22-80"><a href="#cb22-80" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">prepDocuments</span>(processed<span class="sc">$</span>documents, processed<span class="sc">$</span>vocab, processed<span class="sc">$</span>meta,</span>
+<span id="cb22-81"><a href="#cb22-81" aria-hidden="true" tabindex="-1"></a>                     <span class="at">lower.thresh =</span> <span class="dv">5</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb22-82"><a href="#cb22-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-83"><a href="#cb22-83" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(out<span class="sc">$</span>documents); <span class="fu">length</span>(out<span class="sc">$</span>vocab)</span>
+<span id="cb22-84"><a href="#cb22-84" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-85"><a href="#cb22-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-86"><a href="#cb22-86" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`textProcessor()`</span> takes the text (<span class="in">`documents`</span>) and the table of characteristics that goes with it (<span class="in">`metadata`</span>). <span class="in">`stem = FALSE`</span> turns off stemming. <span class="in">`customstopwords`</span> adds our own stop words. <span class="in">`verbose = FALSE`</span> silences progress messages.</span>
+<span id="cb22-87"><a href="#cb22-87" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The result, <span class="in">`processed`</span>, bundles three things: <span class="in">`documents`</span> (the text converted to word counts), <span class="in">`vocab`</span> (the list of words), and <span class="in">`meta`</span> (the matching characteristics table). The dollar sign (<span class="in">`processed$vocab`</span>) picks one of them out.</span>
+<span id="cb22-88"><a href="#cb22-88" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`prepDocuments()`</span> cleans up further. The option <span class="in">`lower.thresh = 5`</span> removes words that appear in fewer than five documents (the same pruning we did for LDA), and removes any documents left empty.</span>
+<span id="cb22-89"><a href="#cb22-89" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The last line reports how many documents and how many words remain.</span>
+<span id="cb22-90"><a href="#cb22-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-91"><a href="#cb22-91" aria-hidden="true" tabindex="-1"></a>::: callout-warning</span>
+<span id="cb22-92"><a href="#cb22-92" aria-hidden="true" tabindex="-1"></a><span class="fu">## Metadata must stay aligned with documents</span></span>
+<span id="cb22-93"><a href="#cb22-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-94"><a href="#cb22-94" aria-hidden="true" tabindex="-1"></a>If <span class="in">`textProcessor`</span> or <span class="in">`prepDocuments`</span> drops a document, the metadata rows must go with it. Always use <span class="in">`out$meta`</span>, never the original <span class="in">`docs`</span>, in everything that follows. Mixing them up silently pairs the wrong covariate with the wrong document.</span>
+<span id="cb22-95"><a href="#cb22-95" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb22-96"><a href="#cb22-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-97"><a href="#cb22-97" aria-hidden="true" tabindex="-1"></a><span class="fu">## Fit the model</span></span>
+<span id="cb22-98"><a href="#cb22-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-101"><a href="#cb22-101" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-102"><a href="#cb22-102" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fit</span></span>
+<span id="cb22-103"><a href="#cb22-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-104"><a href="#cb22-104" aria-hidden="true" tabindex="-1"></a>K <span class="ot">&lt;-</span> <span class="dv">8</span></span>
+<span id="cb22-105"><a href="#cb22-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-106"><a href="#cb22-106" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">stm</span>(</span>
+<span id="cb22-107"><a href="#cb22-107" aria-hidden="true" tabindex="-1"></a>  <span class="at">documents  =</span> out<span class="sc">$</span>documents,</span>
+<span id="cb22-108"><a href="#cb22-108" aria-hidden="true" tabindex="-1"></a>  <span class="at">vocab      =</span> out<span class="sc">$</span>vocab,</span>
+<span id="cb22-109"><a href="#cb22-109" aria-hidden="true" tabindex="-1"></a>  <span class="at">K          =</span> K,</span>
+<span id="cb22-110"><a href="#cb22-110" aria-hidden="true" tabindex="-1"></a>  <span class="at">prevalence =</span> <span class="sc">~</span> level,</span>
+<span id="cb22-111"><a href="#cb22-111" aria-hidden="true" tabindex="-1"></a>  <span class="at">data       =</span> out<span class="sc">$</span>meta,</span>
+<span id="cb22-112"><a href="#cb22-112" aria-hidden="true" tabindex="-1"></a>  <span class="at">init.type  =</span> <span class="st">"Spectral"</span>,</span>
+<span id="cb22-113"><a href="#cb22-113" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed       =</span> <span class="dv">664</span>,</span>
+<span id="cb22-114"><a href="#cb22-114" aria-hidden="true" tabindex="-1"></a>  <span class="at">verbose    =</span> <span class="cn">FALSE</span></span>
+<span id="cb22-115"><a href="#cb22-115" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-116"><a href="#cb22-116" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-117"><a href="#cb22-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-118"><a href="#cb22-118" aria-hidden="true" tabindex="-1"></a>The options of <span class="in">`stm()`</span> that matter:</span>
+<span id="cb22-119"><a href="#cb22-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-120"><a href="#cb22-120" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Option <span class="pp">|</span> What it means <span class="pp">|</span></span>
+<span id="cb22-121"><a href="#cb22-121" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb22-122"><a href="#cb22-122" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`documents`</span>, <span class="in">`vocab`</span> <span class="pp">|</span> The prepared text and word list <span class="pp">|</span></span>
+<span id="cb22-123"><a href="#cb22-123" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`K = 8`</span> <span class="pp">|</span> The number of topics. We pick eight as a starting point, as with LDA <span class="pp">|</span></span>
+<span id="cb22-124"><a href="#cb22-124" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`prevalence = ~ level`</span> <span class="pp">|</span> The key option. This is a **formula**: the <span class="in">`~`</span> (tilde) reads "depends on." So topic proportions are allowed to depend on <span class="in">`level`</span>. You can add more covariates with <span class="in">`+`</span>, for example <span class="in">`~ level + source`</span> <span class="pp">|</span></span>
+<span id="cb22-125"><a href="#cb22-125" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`data = out$meta`</span> <span class="pp">|</span> The table that holds those covariates, one row per document <span class="pp">|</span></span>
+<span id="cb22-126"><a href="#cb22-126" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`init.type = "Spectral"`</span> <span class="pp">|</span> How the model begins its search. "Spectral" is a deterministic, stable starting point, so you get the same topics each time without hunting for a good random seed <span class="pp">|</span></span>
+<span id="cb22-127"><a href="#cb22-127" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`seed = 664`</span> <span class="pp">|</span> A random seed, for the parts that still involve chance <span class="pp">|</span></span>
+<span id="cb22-128"><a href="#cb22-128" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`verbose = FALSE`</span> <span class="pp">|</span> Do not print the progress of each iteration <span class="pp">|</span></span>
+<span id="cb22-129"><a href="#cb22-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-130"><a href="#cb22-130" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading the topics</span></span>
+<span id="cb22-131"><a href="#cb22-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-132"><a href="#cb22-132" aria-hidden="true" tabindex="-1"></a><span class="in">`labelTopics()`</span> reports four word lists per topic. Two matter most:</span>
+<span id="cb22-133"><a href="#cb22-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-134"><a href="#cb22-134" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Prob**: the most probable words (like LDA's beta)</span>
+<span id="cb22-135"><a href="#cb22-135" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**FREX**: words that are both **fr**equent *and* **ex**clusive to the topic. These are usually the best for naming, because they avoid words that are common everywhere.</span>
+<span id="cb22-136"><a href="#cb22-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-137"><a href="#cb22-137" aria-hidden="true" tabindex="-1"></a>(The other two, **Lift** and **Score**, are other ways of favoring distinctive words.)</span>
+<span id="cb22-138"><a href="#cb22-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-141"><a href="#cb22-141" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-142"><a href="#cb22-142" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: labels</span></span>
+<span id="cb22-143"><a href="#cb22-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-144"><a href="#cb22-144" aria-hidden="true" tabindex="-1"></a><span class="fu">labelTopics</span>(fit, <span class="at">n =</span> <span class="dv">7</span>)</span>
+<span id="cb22-145"><a href="#cb22-145" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-146"><a href="#cb22-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-147"><a href="#cb22-147" aria-hidden="true" tabindex="-1"></a><span class="in">`n = 7`</span> asks for seven words in each list. Name each topic from FREX plus Prob, as you did for LDA.</span>
+<span id="cb22-148"><a href="#cb22-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-149"><a href="#cb22-149" aria-hidden="true" tabindex="-1"></a>::: callout-note</span>
+<span id="cb22-150"><a href="#cb22-150" aria-hidden="true" tabindex="-1"></a><span class="fu">## An example of reading these lists</span></span>
+<span id="cb22-151"><a href="#cb22-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-152"><a href="#cb22-152" aria-hidden="true" tabindex="-1"></a>Here is how the topics look on the synthetic data (the starting point is deterministic, so you should see the same ones). Reading each topic's FREX and Lift words:</span>
+<span id="cb22-153"><a href="#cb22-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-154"><a href="#cb22-154" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Topic <span class="pp">|</span> Words that stand out <span class="pp">|</span> A reasonable name <span class="pp">|</span></span>
+<span id="cb22-155"><a href="#cb22-155" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb22-156"><a href="#cb22-156" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 <span class="pp">|</span> options, charge, commuter, nobody, lower <span class="pp">|</span> Commuting options and cost <span class="pp">|</span></span>
+<span id="cb22-157"><a href="#cb22-157" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> map, near, signs, walks, safety, police <span class="pp">|</span> Campus safety and signage <span class="pp">|</span></span>
+<span id="cb22-158"><a href="#cb22-158" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 <span class="pp">|</span> learn, place, resources, mental, clinic, health <span class="pp">|</span> Health resources <span class="pp">|</span></span>
+<span id="cb22-159"><a href="#cb22-159" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 4 <span class="pp">|</span> wait, reduce, therapy, academic, compared <span class="pp">|</span> Wait times for support <span class="pp">|</span></span>
+<span id="cb22-160"><a href="#cb22-160" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5 <span class="pp">|</span> feedback, assignments, faculty, planning <span class="pp">|</span> Faculty feedback <span class="pp">|</span></span>
+<span id="cb22-161"><a href="#cb22-161" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 6 <span class="pp">|</span> aid, paperwork, front, welcome, knowledge, inconsistent <span class="pp">|</span> Staff and aid paperwork <span class="pp">|</span></span>
+<span id="cb22-162"><a href="#cb22-162" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 7 <span class="pp">|</span> laptop, loan, made, big, difference <span class="pp">|</span> Technology help that "made a difference" <span class="pp">|</span></span>
+<span id="cb22-163"><a href="#cb22-163" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 8 <span class="pp">|</span> says, wants, thinks, asks, recommends, mentioned <span class="pp">|</span> **A writing style, not a subject** <span class="pp">|</span></span>
+<span id="cb22-164"><a href="#cb22-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-165"><a href="#cb22-165" aria-hidden="true" tabindex="-1"></a>Notice topic 8. Its words ("says," "wants," "thinks") are not about anything at VCU. They come from the third-person note-taking style of the paper forms, where interviewers wrote down what students said instead of quoting them. A topic model finds *any* recurring pattern of words, and a style of writing is one. That is not a failure, but it is a reminder that a topic is a pattern in words, which may or may not be a theme. Whenever one topic's words look like grammar or phrasing, ask whether it tracks *how the text was collected* rather than *what people said*.</span>
+<span id="cb22-166"><a href="#cb22-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-167"><a href="#cb22-167" aria-hidden="true" tabindex="-1"></a>Names like these are your interpretation, and a colleague might name them differently. Write down your reasoning so that it can be questioned.</span>
+<span id="cb22-168"><a href="#cb22-168" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb22-169"><a href="#cb22-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-170"><a href="#cb22-170" aria-hidden="true" tabindex="-1"></a>Then check the names against real text with <span class="in">`findThoughts()`</span>, which returns the documents most dominated by a topic.</span>
+<span id="cb22-171"><a href="#cb22-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-174"><a href="#cb22-174" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-175"><a href="#cb22-175" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: thoughts</span></span>
+<span id="cb22-176"><a href="#cb22-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-177"><a href="#cb22-177" aria-hidden="true" tabindex="-1"></a>thoughts <span class="ot">&lt;-</span> <span class="fu">findThoughts</span>(fit, <span class="at">texts =</span> out<span class="sc">$</span>meta<span class="sc">$</span>text, <span class="at">n =</span> <span class="dv">2</span>, <span class="at">topics =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb22-178"><a href="#cb22-178" aria-hidden="true" tabindex="-1"></a>thoughts<span class="sc">$</span>docs[[<span class="dv">1</span>]]</span>
+<span id="cb22-179"><a href="#cb22-179" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-180"><a href="#cb22-180" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-181"><a href="#cb22-181" aria-hidden="true" tabindex="-1"></a><span class="in">`texts`</span> supplies the original text to display, <span class="in">`n = 2`</span> asks for the two best examples per topic, and <span class="in">`topics = 1:3`</span> limits it to topics 1 through 3. (<span class="in">`1:3`</span> is R shorthand for "1, 2, 3.") The result is a list with one entry per topic, so <span class="in">`thoughts$docs[[1]]`</span> shows the examples for the first. The double square brackets pick one item from a list.</span>
+<span id="cb22-182"><a href="#cb22-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-183"><a href="#cb22-183" aria-hidden="true" tabindex="-1"></a>Repeat for each topic. A topic whose top documents do not hang together is not ready to be reported.</span>
+<span id="cb22-184"><a href="#cb22-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-185"><a href="#cb22-185" aria-hidden="true" tabindex="-1"></a><span class="fu">## How big is each topic?</span></span>
+<span id="cb22-186"><a href="#cb22-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-189"><a href="#cb22-189" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-190"><a href="#cb22-190" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-summary</span></span>
+<span id="cb22-191"><a href="#cb22-191" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Expected topic proportions, with the top words of each topic."</span></span>
+<span id="cb22-192"><a href="#cb22-192" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb22-193"><a href="#cb22-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-194"><a href="#cb22-194" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit, <span class="at">type =</span> <span class="st">"summary"</span>, <span class="at">n =</span> <span class="dv">3</span>, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.4</span>))</span>
+<span id="cb22-195"><a href="#cb22-195" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-196"><a href="#cb22-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-197"><a href="#cb22-197" aria-hidden="true" tabindex="-1"></a>This draws one row per topic, sorted from the largest to the smallest. Each row has a horizontal line running from zero to the topic's expected share of all the text, and a label listing the topic's top words. <span class="in">`n = 3`</span> sets the number of words in each label (we use three so that the labels fit; with more, the longest ones run off the edge of the chart), and <span class="in">`xlim`</span> sets the horizontal range. (This chart uses R's basic plotting, not <span class="in">`ggplot2`</span>, so it looks a little different from the others.)</span>
+<span id="cb22-198"><a href="#cb22-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-199"><a href="#cb22-199" aria-hidden="true" tabindex="-1"></a>**What the chart shows in our run.** The horizontal axis is the **expected topic proportion**: the average share of each student's text that belongs to the topic. Read the end of each line against the axis.</span>
+<span id="cb22-200"><a href="#cb22-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-201"><a href="#cb22-201" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The topics are close to equal in size.** Seven of the eight lines end between about 0.12 and 0.14 (12 to 14%). With eight topics, an exactly even split would be 12.5%, so the model has divided the text into topics of similar weight, and no single topic dominates.</span>
+<span id="cb22-202"><a href="#cb22-202" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The one clear exception is the smallest topic.** Topic 8 ("says, concerned, mentioned, wants, thinks") ends near 0.08, about 8% of the text. That is the note-taking-style topic, which comes only from the paper forms, a minority of the students, so a smaller share is just what we should expect.</span>
+<span id="cb22-203"><a href="#cb22-203" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The order is a mild ranking, not a verdict.** Topic 4 is on top at roughly 0.14, followed by topics 1, 7, 2, 5, 6, and 3, all within a couple of percentage points of each other. Differences that small should not be over-interpreted.</span>
+<span id="cb22-204"><a href="#cb22-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-205"><a href="#cb22-205" aria-hidden="true" tabindex="-1"></a>As with the LDA chart, *size is not importance*. A topic that is large because it collects generic words ("better, options, system, good" in topic 1) and a topic that is small because it is specific can both be useful. The point of this chart is orientation: it tells you how the text is divided before you look at the differences between groups.</span>
+<span id="cb22-206"><a href="#cb22-206" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-207"><a href="#cb22-207" aria-hidden="true" tabindex="-1"></a><span class="fu">## The payoff: topics by student level</span></span>
+<span id="cb22-208"><a href="#cb22-208" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-209"><a href="#cb22-209" aria-hidden="true" tabindex="-1"></a>Now we can ask whether graduate and undergraduate students differ. <span class="in">`estimateEffect()`</span> fits a simple regression for each topic, and then correctly accounts for the fact that each document's topic proportions are themselves *estimates* rather than known facts.</span>
+<span id="cb22-210"><a href="#cb22-210" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-213"><a href="#cb22-213" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-214"><a href="#cb22-214" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: effect</span></span>
+<span id="cb22-215"><a href="#cb22-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-216"><a href="#cb22-216" aria-hidden="true" tabindex="-1"></a>effect <span class="ot">&lt;-</span> <span class="fu">estimateEffect</span>(<span class="dv">1</span><span class="sc">:</span>K <span class="sc">~</span> level, fit, <span class="at">metadata =</span> out<span class="sc">$</span>meta)</span>
+<span id="cb22-217"><a href="#cb22-217" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(effect, <span class="at">topics =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb22-218"><a href="#cb22-218" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-219"><a href="#cb22-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-220"><a href="#cb22-220" aria-hidden="true" tabindex="-1"></a>::: callout-note</span>
+<span id="cb22-221"><a href="#cb22-221" aria-hidden="true" tabindex="-1"></a><span class="fu">## What is a regression, in one paragraph?</span></span>
+<span id="cb22-222"><a href="#cb22-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-223"><a href="#cb22-223" aria-hidden="true" tabindex="-1"></a>A **regression** estimates how much an outcome changes when something else changes. Here the outcome is "the share of a student's text that belongs to topic *k*," and the "something else" is whether the student is a graduate student. The answer is a **coefficient**: the difference in that share between the groups. A **standard error** says how uncertain that difference is. A rough rule is that a coefficient more than about two standard errors from zero is unlikely to be pure chance.</span>
+<span id="cb22-224"><a href="#cb22-224" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb22-225"><a href="#cb22-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-226"><a href="#cb22-226" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`1:K ~ level`</span> is the formula: "for topics 1 through K, relate the topic share to <span class="in">`level`</span>."</span>
+<span id="cb22-227"><a href="#cb22-227" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`metadata = out$meta`</span> supplies the covariates.</span>
+<span id="cb22-228"><a href="#cb22-228" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`summary(effect, topics = 1:3)`</span> prints the results for the first three topics.</span>
+<span id="cb22-229"><a href="#cb22-229" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-230"><a href="#cb22-230" aria-hidden="true" tabindex="-1"></a>Each topic's results have an **intercept** (the expected topic share for undergraduates, the reference group) and a `levelGraduate` coefficient (how much higher or lower graduate students are). A coefficient of 0.03 means graduate students devote 3 percentage points more of their answers to that topic. Look at the **Estimate**, the **Std. Error**, and the p-value column. The p-value is the chance of seeing a difference this big if there were really none; small values (conventionally under 0.05) suggest a real difference.</span>
+<span id="cb22-231"><a href="#cb22-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-232"><a href="#cb22-232" aria-hidden="true" tabindex="-1"></a>Here is what the first three topics showed. Topics 1 and 3 have coefficients near zero (0.001 and -0.004) with large p-values (0.95 and 0.79): no evidence of a difference. Topic 2 stands out. Graduate students are estimated to use it about 4 percentage points more (0.041, p = 0.002), which looks like a clear finding. The plot below shows all eight topics, and a second topic turns out to stand out too.</span>
+<span id="cb22-233"><a href="#cb22-233" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-234"><a href="#cb22-234" aria-hidden="true" tabindex="-1"></a>::: callout-warning</span>
+<span id="cb22-235"><a href="#cb22-235" aria-hidden="true" tabindex="-1"></a><span class="fu">## A false alarm, by construction</span></span>
+<span id="cb22-236"><a href="#cb22-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-237"><a href="#cb22-237" aria-hidden="true" tabindex="-1"></a>In the synthetic data, student level was assigned at random, so there is **no real difference** between graduate and undergraduate students to find. A "significant" result for topic 2 (and, as the plot below shows, a borderline one for topic 8) is therefore a false alarm. This is exactly what the next warning predicts: when you test eight topics at once, something will occasionally look significant by chance. It is also the best argument for the habit this book keeps repeating. Before believing a topic-by-group difference, read the documents behind it, and ask whether the story makes sense and whether it would hold up in a different sample.</span>
+<span id="cb22-238"><a href="#cb22-238" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb22-239"><a href="#cb22-239" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-240"><a href="#cb22-240" aria-hidden="true" tabindex="-1"></a>Rather than read eight regression tables, plot the differences.</span>
+<span id="cb22-241"><a href="#cb22-241" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-244"><a href="#cb22-244" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-245"><a href="#cb22-245" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-effect</span></span>
+<span id="cb22-246"><a href="#cb22-246" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Difference in topic proportion, Graduate minus Undergraduate. Intervals that cross zero are not distinguishable from no difference."</span></span>
+<span id="cb22-247"><a href="#cb22-247" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb22-248"><a href="#cb22-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-249"><a href="#cb22-249" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(effect,</span>
+<span id="cb22-250"><a href="#cb22-250" aria-hidden="true" tabindex="-1"></a>     <span class="at">covariate  =</span> <span class="st">"level"</span>,</span>
+<span id="cb22-251"><a href="#cb22-251" aria-hidden="true" tabindex="-1"></a>     <span class="at">topics     =</span> <span class="dv">1</span><span class="sc">:</span>K,</span>
+<span id="cb22-252"><a href="#cb22-252" aria-hidden="true" tabindex="-1"></a>     <span class="at">model      =</span> fit,</span>
+<span id="cb22-253"><a href="#cb22-253" aria-hidden="true" tabindex="-1"></a>     <span class="at">method     =</span> <span class="st">"difference"</span>,</span>
+<span id="cb22-254"><a href="#cb22-254" aria-hidden="true" tabindex="-1"></a>     <span class="at">cov.value1 =</span> <span class="st">"Graduate"</span>,</span>
+<span id="cb22-255"><a href="#cb22-255" aria-hidden="true" tabindex="-1"></a>     <span class="at">cov.value2 =</span> <span class="st">"Undergraduate"</span>,</span>
+<span id="cb22-256"><a href="#cb22-256" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab       =</span> <span class="st">"More undergraduate  &lt;----&gt;  More graduate"</span>,</span>
+<span id="cb22-257"><a href="#cb22-257" aria-hidden="true" tabindex="-1"></a>     <span class="at">labeltype  =</span> <span class="st">"custom"</span>,</span>
+<span id="cb22-258"><a href="#cb22-258" aria-hidden="true" tabindex="-1"></a>     <span class="at">custom.labels =</span> <span class="fu">paste</span>(<span class="st">"Topic"</span>, <span class="dv">1</span><span class="sc">:</span>K),</span>
+<span id="cb22-259"><a href="#cb22-259" aria-hidden="true" tabindex="-1"></a>     <span class="at">verbose.labels =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb22-260"><a href="#cb22-260" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-261"><a href="#cb22-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-262"><a href="#cb22-262" aria-hidden="true" tabindex="-1"></a>The options explained:</span>
+<span id="cb22-263"><a href="#cb22-263" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-264"><a href="#cb22-264" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`covariate = "level"`</span> says which characteristic we are comparing on.</span>
+<span id="cb22-265"><a href="#cb22-265" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`method = "difference"`</span> plots the difference between two groups. <span class="in">`cov.value1 = "Graduate"`</span> and <span class="in">`cov.value2 = "Undergraduate"`</span> say which two, and the difference is the first minus the second. So a dot to the right of zero means graduate students use the topic *more*.</span>
+<span id="cb22-266"><a href="#cb22-266" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`model = fit`</span> supplies the fitted model (needed for labels).</span>
+<span id="cb22-267"><a href="#cb22-267" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`xlab`</span> sets the label of the horizontal axis. <span class="in">`labeltype = "custom"`</span> with <span class="in">`custom.labels`</span> lets us label each row "Topic 1," "Topic 2," and so on, instead of listing words. (<span class="in">`paste("Topic", 1:K)`</span> builds those labels.)</span>
+<span id="cb22-268"><a href="#cb22-268" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-269"><a href="#cb22-269" aria-hidden="true" tabindex="-1"></a>Read this the way you read any effect estimate: look at the **interval**, the horizontal line through each dot, which shows the range of plausible differences. If the line crosses zero, the data are consistent with no difference at all. Most intervals will cross zero, because we have fewer than 200 graduate students. A topic whose interval clearly excludes zero is a candidate finding. Go back and read the graduate and undergraduate documents for that topic before saying anything about it.</span>
+<span id="cb22-270"><a href="#cb22-270" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-271"><a href="#cb22-271" aria-hidden="true" tabindex="-1"></a><span class="fu">### Reading the chart from our run</span></span>
+<span id="cb22-272"><a href="#cb22-272" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-273"><a href="#cb22-273" aria-hidden="true" tabindex="-1"></a>Each row is a topic. The dot is the estimated difference in the share of a student's text (graduate minus undergraduate), and the line is its 95% interval. The dashed vertical line marks zero, "no difference." A dot to the right of it means graduate students use the topic more; to the left, undergraduates do. The whole horizontal range is small, from about -0.06 to +0.06, which means differences of at most a few percentage points.</span>
+<span id="cb22-274"><a href="#cb22-274" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-275"><a href="#cb22-275" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Six of the eight lines cross zero.** Topics 1, 3, 4, 5, 6, and 7 all have dots close to zero and lines that straddle it. For these there is no evidence of any difference. Topic 7's dot is a little to the left (about -0.013) but its line is wide, so it is well within the noise.</span>
+<span id="cb22-276"><a href="#cb22-276" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Topic 2 sits to the right of zero.** The dot is at about +0.04, and the whole line (roughly +0.015 to +0.065) is right of the dashed line. Taken at face value, graduate students use topic 2 more.</span>
+<span id="cb22-277"><a href="#cb22-277" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Topic 8 sits to the left of zero, barely.** The dot is at about -0.03, and the line (roughly -0.065 to -0.002) only just stays on the left side of zero. Taken at face value, undergraduates use this topic more. Topic 8 is the note-taking-style topic from earlier, which is exactly the kind of result that tempts a story ("graduate students were interviewed differently"). A line that *just* clears zero deserves extra skepticism.</span>
+<span id="cb22-278"><a href="#cb22-278" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-279"><a href="#cb22-279" aria-hidden="true" tabindex="-1"></a>Both of those results are false alarms. Student level was assigned at random in this synthetic data, so there is nothing to find. Two of eight is a bit more than the roughly 0.4 you would expect by chance at the 5% level, but it is not out of the question, and it is a vivid illustration of why the "eight topics, eight tests" warning below matters. This chart looks like a finding. Reading the documents behind topics 2 and 8, and noticing that a plausible story is easy to invent, is what protects you from reporting it.</span>
+<span id="cb22-280"><a href="#cb22-280" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-281"><a href="#cb22-281" aria-hidden="true" tabindex="-1"></a>A note on the picture itself: the labels are drawn next to the dots, so a label may touch the dashed line (as "Topic 2" does). That is cosmetic and comes from the plotting function.</span>
+<span id="cb22-282"><a href="#cb22-282" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-283"><a href="#cb22-283" aria-hidden="true" tabindex="-1"></a>::: callout-important</span>
+<span id="cb22-284"><a href="#cb22-284" aria-hidden="true" tabindex="-1"></a><span class="fu">## Eight topics, eight tests</span></span>
+<span id="cb22-285"><a href="#cb22-285" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-286"><a href="#cb22-286" aria-hidden="true" tabindex="-1"></a>We are looking at eight differences at once. If there were no true differences, about one interval in twenty would still miss zero by chance, and with eight topics you should expect it to happen sometimes. (A standard remedy is to demand stronger evidence when you run many tests, for example by dividing the 0.05 cutoff by the number of tests.) Treat the topic-by-level comparisons as a way to generate hypotheses, and confirm anything interesting by reading and by a different sample if you can.</span>
+<span id="cb22-287"><a href="#cb22-287" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb22-288"><a href="#cb22-288" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-289"><a href="#cb22-289" aria-hidden="true" tabindex="-1"></a><span class="fu">## Choosing K with `searchK()`</span></span>
+<span id="cb22-290"><a href="#cb22-290" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-291"><a href="#cb22-291" aria-hidden="true" tabindex="-1"></a>We picked K = 8 as a starting point. STM includes a tool, <span class="in">`searchK()`</span>, that fits a model for each of several values of K and reports diagnostics for each, so you can compare them side by side.</span>
+<span id="cb22-292"><a href="#cb22-292" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-295"><a href="#cb22-295" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-296"><a href="#cb22-296" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: searchk</span></span>
+<span id="cb22-297"><a href="#cb22-297" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-298"><a href="#cb22-298" aria-hidden="true" tabindex="-1"></a>k_values <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>, <span class="dv">16</span>, <span class="dv">20</span>)</span>
+<span id="cb22-299"><a href="#cb22-299" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-300"><a href="#cb22-300" aria-hidden="true" tabindex="-1"></a>k_search <span class="ot">&lt;-</span> <span class="fu">searchK</span>(</span>
+<span id="cb22-301"><a href="#cb22-301" aria-hidden="true" tabindex="-1"></a>  <span class="at">documents    =</span> out<span class="sc">$</span>documents,</span>
+<span id="cb22-302"><a href="#cb22-302" aria-hidden="true" tabindex="-1"></a>  <span class="at">vocab        =</span> out<span class="sc">$</span>vocab,</span>
+<span id="cb22-303"><a href="#cb22-303" aria-hidden="true" tabindex="-1"></a>  <span class="at">K            =</span> k_values,</span>
+<span id="cb22-304"><a href="#cb22-304" aria-hidden="true" tabindex="-1"></a>  <span class="at">prevalence   =</span> <span class="sc">~</span> level,</span>
+<span id="cb22-305"><a href="#cb22-305" aria-hidden="true" tabindex="-1"></a>  <span class="at">data         =</span> out<span class="sc">$</span>meta,</span>
+<span id="cb22-306"><a href="#cb22-306" aria-hidden="true" tabindex="-1"></a>  <span class="at">init.type    =</span> <span class="st">"Spectral"</span>,</span>
+<span id="cb22-307"><a href="#cb22-307" aria-hidden="true" tabindex="-1"></a>  <span class="at">heldout.seed =</span> <span class="dv">664</span>,</span>
+<span id="cb22-308"><a href="#cb22-308" aria-hidden="true" tabindex="-1"></a>  <span class="at">verbose      =</span> <span class="cn">FALSE</span></span>
+<span id="cb22-309"><a href="#cb22-309" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-310"><a href="#cb22-310" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-311"><a href="#cb22-311" aria-hidden="true" tabindex="-1"></a><span class="co"># searchK() stores each diagnostic as a list column; flatten them to numbers</span></span>
+<span id="cb22-312"><a href="#cb22-312" aria-hidden="true" tabindex="-1"></a>k_results <span class="ot">&lt;-</span> k_search<span class="sc">$</span>results <span class="sc">|&gt;</span></span>
+<span id="cb22-313"><a href="#cb22-313" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), \(x) <span class="fu">as.numeric</span>(<span class="fu">unlist</span>(x))))</span>
+<span id="cb22-314"><a href="#cb22-314" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-315"><a href="#cb22-315" aria-hidden="true" tabindex="-1"></a>k_results <span class="sc">|&gt;</span></span>
+<span id="cb22-316"><a href="#cb22-316" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(K, heldout, residual, semcoh, exclus, lbound) <span class="sc">|&gt;</span></span>
+<span id="cb22-317"><a href="#cb22-317" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="sc">-</span>K, \(x) <span class="fu">round</span>(x, <span class="dv">2</span>)))</span>
+<span id="cb22-318"><a href="#cb22-318" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-319"><a href="#cb22-319" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-320"><a href="#cb22-320" aria-hidden="true" tabindex="-1"></a>This is the slowest block in the book: it fits five complete models, one for each K. Expect it to take several minutes. When you render the book, Quarto saves the results (in <span class="in">`_freeze/`</span>), so it only runs again when you edit this chapter.</span>
+<span id="cb22-321"><a href="#cb22-321" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-322"><a href="#cb22-322" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`K = k_values`</span> lists the values to try. We store them in <span class="in">`k_values`</span> so the charts below can use the same list.</span>
+<span id="cb22-323"><a href="#cb22-323" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`prevalence`</span>, <span class="in">`data`</span>, and <span class="in">`init.type`</span> match the model we fit above, so the comparison is fair.</span>
+<span id="cb22-324"><a href="#cb22-324" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`heldout.seed = 664`</span> fixes which words are held back for the held-out test (explained below), so you get the same numbers each run.</span>
+<span id="cb22-325"><a href="#cb22-325" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`k_search$results`</span> is the table of diagnostics, one row per K. In recent versions of <span class="in">`stm`</span> its columns are stored as lists, which ggplot cannot draw, so <span class="in">`mutate(across(everything(), ...))`</span> converts every column into ordinary numbers. <span class="in">`\(x)`</span> is R's short way to write a small function: "take a column, call it <span class="in">`x`</span>, and do this to it."</span>
+<span id="cb22-326"><a href="#cb22-326" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The last lines show the table rounded to two decimals, keeping the columns we discuss below.</span>
+<span id="cb22-327"><a href="#cb22-327" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-328"><a href="#cb22-328" aria-hidden="true" tabindex="-1"></a>Here is what each diagnostic measures:</span>
+<span id="cb22-329"><a href="#cb22-329" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-330"><a href="#cb22-330" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Diagnostic <span class="pp">|</span> Column <span class="pp">|</span> In plain terms <span class="pp">|</span> Look for <span class="pp">|</span></span>
+<span id="cb22-331"><a href="#cb22-331" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
+<span id="cb22-332"><a href="#cb22-332" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Held-out likelihood** <span class="pp">|</span> <span class="in">`heldout`</span> <span class="pp">|</span> <span class="in">`searchK()`</span> hides some words from some documents, fits the model, then asks how well it predicts the hidden words <span class="pp">|</span> Higher is better. Look for where the curve stops climbing <span class="pp">|</span></span>
+<span id="cb22-333"><a href="#cb22-333" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Residuals** <span class="pp">|</span> <span class="in">`residual`</span> <span class="pp">|</span> How much the model's predictions miss by <span class="pp">|</span> Lower is better <span class="pp">|</span></span>
+<span id="cb22-334"><a href="#cb22-334" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Semantic coherence** <span class="pp">|</span> <span class="in">`semcoh`</span> <span class="pp">|</span> Whether a topic's top words tend to appear together in the same documents <span class="pp">|</span> Higher is better, but it usually falls as K grows <span class="pp">|</span></span>
+<span id="cb22-335"><a href="#cb22-335" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Exclusivity** <span class="pp">|</span> <span class="in">`exclus`</span> <span class="pp">|</span> Whether a topic's top words are unique to it rather than shared with other topics <span class="pp">|</span> Higher is better <span class="pp">|</span></span>
+<span id="cb22-336"><a href="#cb22-336" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Lower bound** <span class="pp">|</span> <span class="in">`lbound`</span> <span class="pp">|</span> How well the model fits the documents it was trained on <span class="pp">|</span> Higher is better, but it almost always rises with K, so it says little on its own <span class="pp">|</span></span>
+<span id="cb22-337"><a href="#cb22-337" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-338"><a href="#cb22-338" aria-hidden="true" tabindex="-1"></a>The numbers are hard to compare in a table, so we plot them. STM has a built-in plot, <span class="in">`plot(k_search)`</span>, but we draw our own with ggplot so it matches the rest of the book.</span>
+<span id="cb22-339"><a href="#cb22-339" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-342"><a href="#cb22-342" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-343"><a href="#cb22-343" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-searchk</span></span>
+<span id="cb22-344"><a href="#cb22-344" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Diagnostics for each number of topics. Each panel has its own vertical scale."</span></span>
+<span id="cb22-345"><a href="#cb22-345" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb22-346"><a href="#cb22-346" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-347"><a href="#cb22-347" aria-hidden="true" tabindex="-1"></a>k_results <span class="sc">|&gt;</span></span>
+<span id="cb22-348"><a href="#cb22-348" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(K, heldout, residual, semcoh, lbound) <span class="sc">|&gt;</span></span>
+<span id="cb22-349"><a href="#cb22-349" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>K, <span class="at">names_to =</span> <span class="st">"diagnostic"</span>, <span class="at">values_to =</span> <span class="st">"value"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-350"><a href="#cb22-350" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">diagnostic =</span> <span class="fu">factor</span>(</span>
+<span id="cb22-351"><a href="#cb22-351" aria-hidden="true" tabindex="-1"></a>    diagnostic,</span>
+<span id="cb22-352"><a href="#cb22-352" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"heldout"</span>, <span class="st">"residual"</span>, <span class="st">"semcoh"</span>, <span class="st">"lbound"</span>),</span>
+<span id="cb22-353"><a href="#cb22-353" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Held-out likelihood (higher is better)"</span>,</span>
+<span id="cb22-354"><a href="#cb22-354" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Residuals (lower is better)"</span>,</span>
+<span id="cb22-355"><a href="#cb22-355" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Semantic coherence (higher is better)"</span>,</span>
+<span id="cb22-356"><a href="#cb22-356" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Lower bound (higher is better)"</span>)</span>
+<span id="cb22-357"><a href="#cb22-357" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">|&gt;</span></span>
+<span id="cb22-358"><a href="#cb22-358" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(K, value)) <span class="sc">+</span></span>
+<span id="cb22-359"><a href="#cb22-359" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> vcu_teal) <span class="sc">+</span></span>
+<span id="cb22-360"><a href="#cb22-360" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> vcu_teal, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb22-361"><a href="#cb22-361" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> diagnostic, <span class="at">scales =</span> <span class="st">"free_y"</span>, <span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb22-362"><a href="#cb22-362" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> k_values) <span class="sc">+</span></span>
+<span id="cb22-363"><a href="#cb22-363" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Number of topics (K)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
+<span id="cb22-364"><a href="#cb22-364" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-365"><a href="#cb22-365" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-366"><a href="#cb22-366" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`pivot_longer()`</span> reshapes the table from one column per diagnostic into two columns: the diagnostic's name and its value. ggplot needs that "long" shape to draw one panel per diagnostic.</span>
+<span id="cb22-367"><a href="#cb22-367" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`factor(..., levels, labels)`</span> puts the panels in a sensible order and replaces the short column names with readable titles.</span>
+<span id="cb22-368"><a href="#cb22-368" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`facet_wrap(~ diagnostic, scales = "free_y", ncol = 2)`</span> draws one panel per diagnostic, two per row. <span class="in">`scales = "free_y"`</span> gives each panel its own vertical scale, because the diagnostics are measured in completely different units. Compare the **shape** of each line, not the heights across panels.</span>
+<span id="cb22-369"><a href="#cb22-369" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`scale_x_continuous(breaks = k_values)`</span> puts tick marks at exactly the values of K we tried.</span>
+<span id="cb22-370"><a href="#cb22-370" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-371"><a href="#cb22-371" aria-hidden="true" tabindex="-1"></a>The two diagnostics that usually matter most pull in opposite directions. As K grows, topics get narrower, so their words become more **exclusive**, but they also co-occur less, so **coherence** falls. Plotting one against the other shows the trade-off directly:</span>
+<span id="cb22-372"><a href="#cb22-372" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-375"><a href="#cb22-375" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-376"><a href="#cb22-376" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-semcoh-exclus</span></span>
+<span id="cb22-377"><a href="#cb22-377" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Semantic coherence against exclusivity. Each point is one value of K. Points toward the upper right are better on both."</span></span>
+<span id="cb22-378"><a href="#cb22-378" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5</span></span>
+<span id="cb22-379"><a href="#cb22-379" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-380"><a href="#cb22-380" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(k_results, <span class="fu">aes</span>(semcoh, exclus, <span class="at">label =</span> K)) <span class="sc">+</span></span>
+<span id="cb22-381"><a href="#cb22-381" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> vcu_teal, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb22-382"><a href="#cb22-382" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">vjust =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb22-383"><a href="#cb22-383" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fl">0.15</span>)) <span class="sc">+</span></span>
+<span id="cb22-384"><a href="#cb22-384" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Semantic coherence (higher is better)"</span>,</span>
+<span id="cb22-385"><a href="#cb22-385" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Exclusivity (higher is better)"</span>)</span>
+<span id="cb22-386"><a href="#cb22-386" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-387"><a href="#cb22-387" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-388"><a href="#cb22-388" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`label = K`</span> tells ggplot which column to write next to each point, and <span class="in">`geom_text(vjust = -1)`</span> writes it just above the point.</span>
+<span id="cb22-389"><a href="#cb22-389" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`expansion(mult = 0.15)`</span> adds a little room at the top and bottom so the labels are not cut off.</span>
+<span id="cb22-390"><a href="#cb22-390" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-391"><a href="#cb22-391" aria-hidden="true" tabindex="-1"></a>**How to use the charts.** No single K "wins" on every diagnostic, so do not look for one. Instead, look for a range of K that does reasonably well: held-out likelihood has stopped climbing, residuals have stopped dropping, and the coherence-exclusivity trade-off has not tipped too far in either direction. Then fit models at a couple of values in that range and choose by reading the topics, as we did with LDA. The diagnostics narrow the choice; reading the topics makes it.</span>
+<span id="cb22-392"><a href="#cb22-392" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-393"><a href="#cb22-393" aria-hidden="true" tabindex="-1"></a><span class="fu">## Cautions</span></span>
+<span id="cb22-394"><a href="#cb22-394" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-395"><a href="#cb22-395" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The covariate adjusts topic prevalence; it does not explain it.** A difference by level could reflect program differences, the interviewer, or who was available at which event.</span>
+<span id="cb22-396"><a href="#cb22-396" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Small groups give wide intervals.** If a result matters, check it by reading the underlying documents.</span>
+<span id="cb22-397"><a href="#cb22-397" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**STM is still a bag-of-words model.** It treats each document as a bag of words and does not read word order, negation, or sarcasm.</span>
+<span id="cb22-398"><a href="#cb22-398" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-399"><a href="#cb22-399" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary</span></span>
+<span id="cb22-400"><a href="#cb22-400" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-401"><a href="#cb22-401" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>STM is LDA that knows about your covariates: you tell it the characteristics of each document, and it lets topic prevalence vary with them.</span>
+<span id="cb22-402"><a href="#cb22-402" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Name topics from **FREX** words, then verify with <span class="in">`findThoughts()`</span>.</span>
+<span id="cb22-403"><a href="#cb22-403" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`estimateEffect()`</span> gives properly uncertain comparisons of topic prevalence between groups. Read the intervals, not just the dots.</span>
+<span id="cb22-404"><a href="#cb22-404" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Use <span class="in">`out$meta`</span>, not your original data frame, after preprocessing.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
