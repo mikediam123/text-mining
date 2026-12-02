@@ -68,9 +68,11 @@ The first run downloads the model (about 90 MB) and takes a minute or two. It wr
 
 ## Step 3: Render
 
-Open `TextMining.Rproj`, then either click **Render Book** in the Build pane, or run `quarto render` in the Terminal. To work on one chapter, run its chunks interactively in RStudio first; it is much easier than debugging a whole-book render.
+Open `TextMining.Rproj`, then run `quarto render` in the Terminal to render the whole book, or `quarto render 05-topic-stm.qmd` to render one chapter. To work on a chapter, run its chunks interactively in RStudio first; it is much easier than debugging a render.
 
-Chapters 4 and 5 (topic models) were drafted without access to `topicmodels` and `stm`. Expect to proofread them on the first run.
+Render the whole book when you add, remove, or rename a chapter or edit `_quarto.yml`, so the sidebar and links update. Otherwise, rendering just the chapters you changed is enough. Chapters you have not edited are not re-run either way; their results are cached in `_freeze/`.
+
+> **Tip:** If the **Render Book** button fails with "No site generator found", your version of RStudio is treating the project as an R Markdown site. Use `quarto render` in the Terminal instead, or update RStudio.
 
 ## Publishing the site
 
@@ -101,3 +103,62 @@ GitHub Pages on a free account needs a public repository. Work through this list
 - [ ] **Your approvals allow** describing the study design publicly (the three interview questions and the topic codes appear in Chapter 1).
 
 If any of the first two cannot be confirmed, keep the repository private.
+
+## Working with Git
+
+You only need a handful of Git commands for this project. Run them in RStudio's **Terminal** tab, with the project open.
+
+**One-time setup**
+
+Tell Git to merge (rather than ask) when your copy and GitHub have both changed:
+
+```bash
+git config pull.rebase false
+```
+
+**Every time you work on the book**
+
+```bash
+git pull                              # 1. get the latest changes BEFORE you edit
+# ... edit chapters ...
+quarto render 05-topic-stm.qmd        # 2. render what you changed
+git add -A                            # 3. stage everything, including docs/ and _freeze/
+git status                            #    check: no data/ or .venv/ in the list
+git commit -m "Short note on what changed"
+git push                              # 4. publish; the site updates in a minute or two
+```
+
+Pulling before you start is the habit that prevents most problems.
+
+**When Git prints something unexpected**
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `Need to specify how to reconcile divergent branches` | You and someone else both committed since your last pull | `git pull --no-rebase`, or run the one-time setup above so plain `git pull` works |
+| A screen full of `~` lines and "Please enter a commit message" | Git opened the **vim** editor so you can confirm a merge message | The default message is fine: press `Esc`, type `:wq`, press Enter |
+| `Your local changes ... would be overwritten by merge` | You have edits you have not committed, in a file that also changed on GitHub | Commit them first (`git add -A`, then `git commit -m "..."`), then `git pull` |
+| `CONFLICT (content): Merge conflict in <file>` | You and someone else changed the same lines | See below |
+| `Updates were rejected because the remote contains work that you do not have` | Someone pushed since your last pull | `git pull`, then `git push` again |
+
+**Resolving a merge conflict**
+
+Open the file Git named. Each conflict looks like this:
+
+```
+<<<<<<< HEAD
+your version of the lines
+=======
+the version from GitHub
+>>>>>>> origin/main
+```
+
+Edit the block so it contains the text you want to keep (one version, the other, or a mix), and delete the three marker lines. Then:
+
+```bash
+git add <file>
+git commit --no-edit
+```
+
+If the conflict is in `docs/` or `_freeze/` (rendered output), don't edit it by hand. Finish the merge with either version, then re-render the chapter and commit the result.
+
+**If you are stuck**, `git status` always tells you where you are and usually suggests the next command. Nothing is lost until you push, so it is safe to stop and ask.
